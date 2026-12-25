@@ -1790,6 +1790,75 @@
     transform: translateX(12px);
   }
 
+  /* ── Round 12: Kiln Cooling exhale ── */
+  .tray.kiln-cooling .tray-slot canvas {
+    opacity: 0.26 !important;
+    filter: saturate(0.25);
+    transition: opacity 0.6s ease, filter 0.6s ease;
+  }
+  .board-frame.kiln-cooling::after {
+    opacity: 0.16 !important;
+    animation: none !important;
+    transition: opacity 0.6s ease;
+  }
+  .board-frame.kiln-cooling #board-canvas {
+    filter: saturate(0.82) brightness(0.985);
+    transition: filter 0.6s ease;
+  }
+
+  /* ── Round 12: mid-run NEW BEST porcelain shimmer ── */
+  .stat-value.porcelain-shimmer {
+    animation: porcelainShimmer 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+  @keyframes porcelainShimmer {
+    0% { color: var(--ink); text-shadow: 0 0 0 rgba(214, 140, 70, 0); transform: scale(1); }
+    28% { color: #C98A3A; text-shadow: 0 0 10px rgba(224, 160, 84, 0.62), 0 0 2px rgba(240, 196, 120, 0.8); transform: scale(1.045); }
+    62% { color: #D4714A; text-shadow: 0 0 6px rgba(212, 113, 74, 0.38); transform: scale(1.01); }
+    100% { color: var(--ink); text-shadow: 0 0 0 rgba(214, 140, 70, 0); transform: scale(1); }
+  }
+  .stat-value.best.porcelain-shimmer { animation-name: porcelainShimmerBest; }
+  @keyframes porcelainShimmerBest {
+    0% { text-shadow: 0 0 0 rgba(214, 140, 70, 0); }
+    28% { color: #C98A3A; text-shadow: 0 0 9px rgba(224, 160, 84, 0.6); }
+    100% { text-shadow: 0 0 0 rgba(214, 140, 70, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stat-value.porcelain-shimmer { animation-duration: 700ms; }
+    @keyframes porcelainShimmer { 0%, 100% { transform: none; } 40% { color: #C98A3A; transform: none; } }
+  }
+
+  /* ── Round 12: 7-Day Firing Strip ── */
+  .firing-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  #studio-pane-ledger .studio-sec-label,
+  .seals-count-tag,
+  .seals-row-meta { white-space: nowrap; flex-shrink: 0; }
+  .firing-socket {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 2px;
+    background: rgba(128, 118, 106, 0.16);
+    box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.22), inset 0 -0.5px 0 rgba(255, 255, 255, 0.18);
+    position: relative;
+  }
+  .firing-socket.fired::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 1px;
+    background: #C85A3A;
+    box-shadow: 0 0 0 0.5px rgba(160, 60, 36, 0.35);
+  }
+  .firing-socket.today {
+    box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(200, 90, 58, 0.42);
+  }
+
+
   /* ── Diegetic Kiln-Ember tight-board rim breath ── */
   .board-frame::after {
     content: "";
@@ -2096,6 +2165,7 @@
         <div class="studio-sec-label">Pottery Seals</div>
         <div class="seals-row-meta">
           <span class="daily-streak-pill" id="ledger-daily-streak" title="Consecutive days with a Daily Kiln score">Daily Streak <b>0</b></span>
+          <span class="firing-strip" id="ledger-firing-strip" role="img" aria-label="Last 7 days of Daily Kiln"></span>
           <span class="seals-count-tag" id="seals-count-tag">0 / 6</span>
         </div>
       </div>
@@ -2251,9 +2321,10 @@
       metaColor: '#2A2521',
       isDark: true,
       unlockHint: '2+ career Kintsugi',
-      chipBg: '#2A2521',
-      chipWell: '#211D19',
-      chipDot: '#D9AE59',
+      chipBg: '#242B3D',
+      chipWell: '#1F2536',
+      chipDot: '#D4714A',
+      chipRim: 'rgba(122, 134, 164, 0.55)',
       boardBg: '#211D19',
       socketBg: '#2B2621',
       socketHotBg: '#3D3425',
@@ -2285,9 +2356,10 @@
       metaColor: '#181716',
       isDark: true,
       unlockHint: '1,500+ best score',
-      chipBg: '#181716',
-      chipWell: '#111010',
-      chipDot: '#E2B657',
+      chipBg: '#121214',
+      chipWell: '#0E0E10',
+      chipDot: '#E6C25A',
+      chipRim: 'rgba(92, 90, 86, 0.62)',
       boardBg: '#111010',
       socketBg: '#1B1A19',
       socketHotBg: '#2E281B',
@@ -2486,6 +2558,7 @@
   const ledgerKintsugiEl = document.getElementById('ledger-kintsugi');
   const ledgerCleanEl = document.getElementById('ledger-clean');
   const ledgerDailyStreakEl = document.getElementById('ledger-daily-streak');
+  const ledgerFiringStripEl = document.getElementById('ledger-firing-strip');
   const sealsCountTagEl = document.getElementById('seals-count-tag');
   const sealsGridEl = document.getElementById('seals-grid');
   const labModalEl = document.getElementById('lab-modal');
@@ -2991,12 +3064,61 @@
       }
     }
 
+    function kilnCooling() {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.01;
+      const partials = [
+        [146.83, 0.070, 1.25, 1.000],
+        [293.66, 0.034, 1.05, 1.003],
+        [438.10, 0.016, 0.80, 0.997],
+        [587.33, 0.008, 0.55, 1.004]
+      ];
+      for (const [freq, amp, dur, det] of partials) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * det, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * det * 0.985, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0003, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.05);
+      }
+    }
+
+    function newBest() {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.01;
+      [[1318.51, 0], [1760.00, 0.11]].forEach(([freq, off]) => {
+        const t = now + off;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.045, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0004, t + 0.55);
+        osc.connect(g); g.connect(c.destination);
+        const o2 = c.createOscillator();
+        const g2 = c.createGain();
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(freq * 2.76, t);
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.exponentialRampToValueAtTime(0.010, t + 0.004);
+        g2.gain.exponentialRampToValueAtTime(0.0003, t + 0.22);
+        o2.connect(g2); g2.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.58);
+        o2.start(t); o2.stop(t + 0.25);
+      });
+    }
+
     return {
       getContext: () => ctx,
       ensureContext: () => ensure(),
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick
+      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest
     };
   })();
 
@@ -3499,6 +3621,19 @@
       ledgerDailyStreakEl.classList.toggle('lit', ds.current > 0);
       ledgerDailyStreakEl.setAttribute('aria-label', 'Daily Streak ' + ds.current + (ds.current === 1 ? ' day' : ' days'));
     }
+    if (ledgerFiringStripEl) {
+      let html = '';
+      let firedN = 0;
+      for (let i = 6; i >= 0; i--) {
+        const k = shiftDateKey(todayKey, -i);
+        const fired = dailyPlayedOn(k);
+        if (fired) firedN++;
+        html += '<span class="firing-socket' + (fired ? ' fired' : '') + (i === 0 ? ' today' : '') + '" data-day="' + k + '"></span>';
+      }
+      ledgerFiringStripEl.innerHTML = html;
+      ledgerFiringStripEl.setAttribute('aria-label', 'Daily Kiln firings, last 7 days: ' + firedN + ' of 7');
+      ledgerFiringStripEl.title = 'Last 7 days · ' + firedN + ' fired';
+    }
     sealsCountTagEl.textContent = career.seals.length + ' / ' + HANKO_SEALS.length;
     sealsGridEl.innerHTML = HANKO_SEALS.map((seal) => {
       const earned = career.seals.includes(seal.id);
@@ -3613,7 +3748,7 @@
       const cls = 'swatch-card' + (isActive ? ' active' : '') + (unlocked ? '' : ' locked');
       const sub = isActive ? 'Active' : (unlocked ? 'Ready' : (lockSvg + '<span>' + th.unlockHint + '</span>'));
       return '<button class="' + cls + '" type="button" data-theme-id="' + id + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
-        '<div class="swatch-chip" style="background:' + th.chipBg + '">' +
+        '<div class="swatch-chip" data-swatch="' + id + '" style="background:' + th.chipBg + (th.chipRim ? ';border-color:' + th.chipRim : '') + '">' +
           '<div class="swatch-chip-well" style="background:' + th.chipWell + '">' +
             '<span class="swatch-chip-dot" style="background:' + th.chipDot + '"></span>' +
           '</div>' +
@@ -4385,8 +4520,43 @@
     }
   }
 
+  // Round 12: measure the real rendered extent (text + stroke + halo) and clamp strictly inside the board
+  const floaterMeasureCtx = document.createElement('canvas').getContext('2d');
+  function floaterHalfWidth(text, sub, kind) {
+    const bodyFont = getComputedStyle(document.body).fontFamily;
+    const m = floaterMeasureCtx;
+    const isGrand = kind === 'cleanKiln';
+    let half = 0;
+    m.save();
+    m.font = (isGrand ? '700 26px ' : '700 23px ') + bodyFont;
+    m.letterSpacing = '0px';
+    half = Math.max(half, m.measureText(text).width / 2 + (isGrand ? 6 : 5.5) / 2);
+    if (sub) {
+      const parts = sub.split(' · ').filter(Boolean);
+      const primaryLine = parts.length > 1 && sub.length > 15 ? parts[0] : sub;
+      const secondaryLine = parts.length > 1 && sub.length > 15 ? parts.slice(1).join(' · ') : '';
+      m.font = (isGrand ? '700 11.5px ' : '700 10.5px ') + bodyFont;
+      m.letterSpacing = '0.14em';
+      half = Math.max(half, m.measureText(primaryLine).width / 2 + 4.6 / 2);
+      if (secondaryLine) {
+        m.font = '700 9.5px ' + bodyFont;
+        m.letterSpacing = '0.13em';
+        half = Math.max(half, m.measureText(secondaryLine).width / 2 + 4.2 / 2);
+      }
+    }
+    m.restore();
+    return half + 6; // halo padding (shadowBlur 11 spreads softly ~6px)
+  }
+  const FLOATER_EDGE_MARGIN = 12;
+  function clampFloaterX(x, halfW) {
+    const lo = FLOATER_EDGE_MARGIN + halfW;
+    const hi = boardPx - FLOATER_EDGE_MARGIN - halfW;
+    if (lo > hi) return boardPx / 2;
+    return Math.max(lo, Math.min(hi, x));
+  }
+
   function addFloater(x, y, text, sub, color, kind) {
-    const clampedX = Math.max(66, Math.min(boardPx - 66, x));
+    const clampedX = clampFloaterX(x, floaterHalfWidth(text, sub || '', kind || ''));
     const clampedY = Math.max(46, Math.min(boardPx - 36, y));
     floaters.push({
       x: clampedX,
@@ -4735,8 +4905,36 @@
     updateLastHopeCue();
 
     updateHUD();
+    maybeNewBestMoment();
     checkGameOver();
     return true;
+  }
+
+  // Round 12: one-time mid-run NEW BEST porcelain moment
+  let runStartBest = 0;
+  let newBestMomentFired = false;
+  let newBestMomentCount = 0;
+  let newBestShimmerTimer = null;
+  function maybeNewBestMoment() {
+    if (newBestMomentFired || isUnranked) return;
+    if (gameMode !== 'classic' && gameMode !== 'daily') return;
+    if (!(runStartBest > 0) || !(score > runStartBest)) return;
+    newBestMomentFired = true;
+    newBestMomentCount++;
+    const bestValEl = document.getElementById('best-val');
+    [scoreEl, bestValEl].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('porcelain-shimmer');
+      void el.offsetWidth;
+      el.classList.add('porcelain-shimmer');
+    });
+    clearTimeout(newBestShimmerTimer);
+    newBestShimmerTimer = setTimeout(() => {
+      scoreEl.classList.remove('porcelain-shimmer');
+      if (bestValEl) bestValEl.classList.remove('porcelain-shimmer');
+    }, 950);
+    Sound.newBest();
+    haptic([8, 30, 8]);
   }
 
   function updateHUD() {
@@ -5005,18 +5203,40 @@
     isGameOver = true;
     updateRotateUI();
     updateEmberTension();
-    Sound.gameOver();
+    beginKilnCooling();
+  }
 
-    setTimeout(() => {
-      if (!isGameOver) return;
+  // Round 12: graceful "Kiln Cooling" exhale before KILN COOLED slides in
+  let coolingTimer = null;
+  let isCooling = false;
+  function cancelKilnCooling() {
+    if (coolingTimer !== null) { clearTimeout(coolingTimer); coolingTimer = null; }
+    isCooling = false;
+    trayEl.classList.remove('kiln-cooling');
+    if (boardFrameEl) boardFrameEl.classList.remove('kiln-cooling');
+  }
+  function beginKilnCooling() {
+    cancelKilnCooling();
+    isCooling = true;
+    trayEl.classList.add('kiln-cooling');
+    if (boardFrameEl) boardFrameEl.classList.add('kiln-cooling');
+    Sound.kilnCooling();
+    const delay = prefersReducedMotion() ? 140 : 650;
+    coolingTimer = setTimeout(() => {
+      coolingTimer = null;
+      if (!isGameOver || !isCooling) return;
+      isCooling = false;
       populateSummaryModal(false);
-    }, 360);
+    }, delay);
   }
 
   function newGame() {
     todayKey = getLocalDateKey();
     todayLabel = getLocalDateLabel();
     bestScore = getModeBest(gameMode);
+    runStartBest = bestScore;
+    newBestMomentFired = false;
+    scoreEl.classList.remove('porcelain-shimmer');
     kbMode = false;
     zenBreathCount = 0;
     runRng = gameMode === 'daily' ? mulberry32(hashDateSeed(todayKey)) : Math.random;
@@ -5036,6 +5256,7 @@
     traysDealt = 0;
     kilnSavedCount = 0;
     isGameOver = false;
+    cancelKilnCooling();
     selectedSlot = -1;
     drag = null;
     hoverSnap = null;
@@ -5210,6 +5431,14 @@
 
   function buildShareText() {
     const medal = gameMode === 'daily' ? getMedalForScore(score) : null;
+    if (gameMode === 'daily') {
+      // Round 12: spoiler-free Daily Stamp
+      const dl = todayLabel.charAt(0) + todayLabel.slice(1).toLowerCase();
+      const streakN = getDailyStreak().current;
+      const line2 = 'Score ' + score.toLocaleString() + (medal ? ' · ' + medal.name.charAt(0) + medal.name.slice(1).toLowerCase() + ' Seal' : '');
+      const line3 = 'Lines ' + linesCleared + ' · Kintsugi ' + kintsugiCount + ' · Streak ' + streakN + (streakN === 1 ? ' day' : ' days');
+      return 'KILN · Daily Kiln ' + dl + '\n' + line2 + '\n' + line3 + '\nhttps://auggiepeery.github.io/kiln/';
+    }
     const header = gameMode === 'daily'
       ? ('KILN · DAILY ' + todayLabel + (medal ? ' · ' + medal.name : ''))
       : (gameMode === 'zen' ? 'KILN · ZEN KILN' : 'KILN · CLASSIC');
@@ -6415,6 +6644,7 @@
       if (t >= 1) { floaters.splice(i, 1); continue; }
       const ease = 1 - Math.pow(1 - t, 3);
       const y = f.y - ease * 32;
+      const fx = clampFloaterX(f.x, floaterHalfWidth(f.text, f.sub, f.kind));
       const alpha = t < 0.68 ? 1 : Math.max(0, 1 - (t - 0.68) / 0.32);
 
       bctx.save();
@@ -6431,9 +6661,9 @@
       bctx.font = (isGrand ? '700 26px ' : '700 23px ') + bodyFont;
       bctx.lineWidth = isGrand ? 6 : 5.5;
       bctx.strokeStyle = activeTheme.floaterStroke;
-      bctx.strokeText(f.text, f.x, y);
+      bctx.strokeText(f.text, fx, y);
       bctx.fillStyle = f.color;
-      bctx.fillText(f.text, f.x, y);
+      bctx.fillText(f.text, fx, y);
 
       if (f.sub) {
         const subColor = (f.kind === 'saved') ? f.color : (f.kind === 'harmony') ? activeTheme.floaterHarmony : activeTheme.floaterGold;
@@ -6445,17 +6675,17 @@
         bctx.letterSpacing = '0.14em';
         bctx.lineWidth = 4.6;
         bctx.strokeStyle = activeTheme.floaterStroke;
-        bctx.strokeText(primaryLine, f.x, y + (isGrand ? 22 : 19));
+        bctx.strokeText(primaryLine, fx, y + (isGrand ? 22 : 19));
         bctx.fillStyle = subColor;
-        bctx.fillText(primaryLine, f.x, y + (isGrand ? 22 : 19));
+        bctx.fillText(primaryLine, fx, y + (isGrand ? 22 : 19));
 
         if (secondaryLine) {
           bctx.font = '700 9.5px ' + bodyFont;
           bctx.letterSpacing = '0.13em';
           bctx.lineWidth = 4.2;
-          bctx.strokeText(secondaryLine, f.x, y + (isGrand ? 36 : 33));
+          bctx.strokeText(secondaryLine, fx, y + (isGrand ? 36 : 33));
           bctx.fillStyle = activeTheme.floaterGold;
-          bctx.fillText(secondaryLine, f.x, y + (isGrand ? 36 : 33));
+          bctx.fillText(secondaryLine, fx, y + (isGrand ? 36 : 33));
         }
         bctx.letterSpacing = '0px';
       }
@@ -6537,7 +6767,13 @@
       };
     },
     getLastClear: () => lastClear,
-    getFloaters: () => floaters.map(f => ({ text: f.text, sub: f.sub, kind: f.kind })),
+    getFloaters: () => floaters.map(f => { const hw = floaterHalfWidth(f.text, f.sub, f.kind); const x = clampFloaterX(f.x, hw); return { text: f.text, sub: f.sub, kind: f.kind, x, rawX: f.x, halfW: hw, left: x - hw, right: x + hw, boardPx }; }),
+    addFloaterForTest: (x, y, text, sub, kind) => addFloater(x, y, text, sub, '#C85A3A', kind || ''),
+    getBoardPx: () => boardPx,
+    getCoolingState: () => ({ cooling: isCooling, timerPending: coolingTimer !== null, trayDim: trayEl.classList.contains('kiln-cooling'), frameDim: boardFrameEl.classList.contains('kiln-cooling'), modalOpen: modalEl.classList.contains('open'), isGameOver }),
+    getNewBestState: () => ({ runStartBest, fired: newBestMomentFired, count: newBestMomentCount, shimmer: scoreEl.classList.contains('porcelain-shimmer') }),
+    getShareText: () => buildShareText(),
+    getFiringStrip: () => Array.from(document.querySelectorAll('#ledger-firing-strip .firing-socket')).map(e => ({ day: e.dataset.day, fired: e.classList.contains('fired'), today: e.classList.contains('today') })),
     setBoardColForTest: (colIdx, skipRows, glaze) => {
       const g0 = glaze || 0;
       for (let r = 0; r < GRID; r++) {
