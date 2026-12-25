@@ -946,6 +946,31 @@
   .daily-pill.visible {
     display: inline-flex;
   }
+  .zen-pill {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--sage-ink, #4B745E);
+    background: rgba(92, 138, 114, 0.13);
+    border: 1px solid rgba(92, 138, 114, 0.34);
+    border-radius: 999px;
+    padding: 1.5px 6px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  [data-theme="kyoto-dusk"] .zen-pill,
+  [data-theme="obsidian-ink"] .zen-pill {
+    color: #93C4AA;
+    background: rgba(147, 196, 170, 0.14);
+    border-color: rgba(147, 196, 170, 0.32);
+  }
+  .zen-pill.visible {
+    display: inline-flex;
+  }
   .brand-pills {
     display: flex;
     align-items: center;
@@ -1106,24 +1131,25 @@
 
   .mode-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 9px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 14px;
   }
   .mode-card {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
-    padding: 11px 11px 10px;
-    border-radius: 13px;
+    gap: 2px;
+    padding: 9px 8px 8px;
+    border-radius: 12px;
     border: 1.5px solid var(--hairline);
     background: var(--modal-card-sub);
     color: var(--ink);
     font-family: var(--font);
     text-align: left;
     cursor: pointer;
+    min-width: 0;
     transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
   }
   .mode-card:hover {
@@ -1145,36 +1171,59 @@
     gap: 4px;
   }
   .mode-name {
-    font-size: 12px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     color: var(--ink);
+    white-space: nowrap;
   }
   .mode-date-tag {
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.06em;
     color: var(--gold-ink);
+    white-space: nowrap;
   }
   .mode-desc {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--muted);
-    line-height: 1.25;
+    line-height: 1.22;
   }
   .mode-meta {
-    margin-top: 5px;
+    margin-top: 4px;
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: 3px;
     flex-wrap: wrap;
   }
   .mode-best {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 650;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .studio-footer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .studio-zen-card-btn {
+    display: none;
+    flex: 0 0 auto;
+    height: 42px;
+    padding: 0 13px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .studio-zen-card-btn.visible {
+    display: inline-flex;
+  }
+  .studio-footer-row .studio-done-btn {
+    flex: 1 1 auto;
   }
 
   .palette-grid {
@@ -1315,6 +1364,10 @@
   .unlock-toast.visible {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+  .unlock-toast.seal-toast {
+    border-color: var(--hanko-border);
+    color: var(--hanko-ink);
   }
   .unlock-toast-dot {
     width: 10px;
@@ -1590,6 +1643,7 @@
           <span class="wordmark">KILN</span>
           <div class="brand-pills">
             <span class="daily-pill" id="daily-pill">DAILY</span>
+            <span class="zen-pill" id="zen-pill">ZEN</span>
             <span class="unranked-pill" id="unranked-pill">UNRANKED</span>
           </div>
         </div>
@@ -1761,20 +1815,29 @@
           <div class="mode-top">
             <span class="mode-name">CLASSIC</span>
           </div>
-          <span class="mode-desc">Endless ceramic firing</span>
+          <span class="mode-desc">Endless firing</span>
           <div class="mode-meta">
             <span class="mode-best" id="studio-classic-best">Best 0</span>
           </div>
         </button>
         <button class="mode-card" id="mode-daily-btn" type="button" data-mode="daily">
           <div class="mode-top">
-            <span class="mode-name">DAILY KILN</span>
+            <span class="mode-name">DAILY</span>
             <span class="mode-date-tag" id="studio-daily-date">DEC 24</span>
           </div>
-          <span class="mode-desc">Shared daily seed</span>
+          <span class="mode-desc">Daily seed</span>
           <div class="mode-meta">
             <span class="mode-best" id="studio-daily-best">Best 0</span>
             <span id="studio-daily-medal"></span>
+          </div>
+        </button>
+        <button class="mode-card" id="mode-zen-btn" type="button" data-mode="zen">
+          <div class="mode-top">
+            <span class="mode-name">ZEN KILN</span>
+          </div>
+          <span class="mode-desc">No game over</span>
+          <div class="mode-meta">
+            <span class="mode-best" id="studio-zen-best">Best 0</span>
           </div>
         </button>
       </div>
@@ -1810,7 +1873,10 @@
       <div class="seals-grid" id="seals-grid"></div>
     </div>
 
-    <button class="primary-btn studio-done-btn" id="studio-done-btn" type="button">Done</button>
+    <div class="studio-footer-row">
+      <button class="secondary-btn studio-zen-card-btn" id="studio-zen-card-btn" type="button">Save Card</button>
+      <button class="primary-btn studio-done-btn" id="studio-done-btn" type="button">Done</button>
+    </div>
   </div>
 </div>
 
@@ -1865,7 +1931,14 @@
   const MAX_KINTSUGI_SOCKETS = 3;
   const LINES_PER_TOKEN = 3;
   const STORAGE_BEST = 'kiln_best_v1';
+  const STORAGE_ZEN_BEST = 'kiln_zen_best_v1';
   const STORAGE_MUTE = 'kiln_mute_v1';
+
+  function haptic(pattern) {
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (_) {}
+    }
+  }
   const STORAGE_THEME = 'kiln_theme_v1';
   const STORAGE_MODE = 'kiln_mode_v1';
   const STORAGE_DAILY = 'kiln_daily_v1';
@@ -2152,12 +2225,16 @@
   const studioModalEl = document.getElementById('studio-modal');
   const studioCloseXBtn = document.getElementById('studio-close-x');
   const studioDoneBtn = document.getElementById('studio-done-btn');
+  const zenPillEl = document.getElementById('zen-pill');
   const modeClassicBtn = document.getElementById('mode-classic-btn');
   const modeDailyBtn = document.getElementById('mode-daily-btn');
+  const modeZenBtn = document.getElementById('mode-zen-btn');
   const studioClassicBestEl = document.getElementById('studio-classic-best');
   const studioDailyDateEl = document.getElementById('studio-daily-date');
   const studioDailyBestEl = document.getElementById('studio-daily-best');
   const studioDailyMedalEl = document.getElementById('studio-daily-medal');
+  const studioZenBestEl = document.getElementById('studio-zen-best');
+  const studioZenCardBtn = document.getElementById('studio-zen-card-btn');
   const paletteGridEl = document.getElementById('palette-grid');
   const unlockToastEl = document.getElementById('unlock-toast');
   const unlockToastDotEl = document.getElementById('unlock-toast-dot');
@@ -2631,10 +2708,32 @@
       }
     }
 
+    function zenBreath() {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.03;
+      const partials = [
+        [196.00, 0.062, 2.2],
+        [293.66, 0.044, 1.95],
+        [392.00, 0.032, 1.75],
+        [587.33, 0.018, 1.4]
+      ];
+      for (const [freq, amp, dur] of partials) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0003, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.04);
+      }
+    }
+
     return {
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, rotate, tokenEarn, gameOver, unlock, lockedTick
+      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick
     };
   })();
 
@@ -2644,6 +2743,7 @@
   let displayScore = 0;
   let bestScore = 0;
   let classicBest = 0;
+  let zenBest = 0;
   let dailyRecords = {};
   let todayKey = getLocalDateKey();
   let todayLabel = getLocalDateLabel();
@@ -2654,7 +2754,9 @@
   let activeTheme = THEMES['raw-linen'];
   let studioTab = 'studio';
   let isUnranked = false;
-  let career = { bestAny: 0, kintsugiTotal: 0, linesTotal: 0, bestStreak: 0, cleanKilnsTotal: 0, totalPlacements: 0, seenUnlocks: [], seals: [] };
+  let career = { bestAny: 0, kintsugiTotal: 0, linesTotal: 0, bestStreak: 0, cleanKilnsTotal: 0, harmonyTotal: 0, pureGlazesTotal: 0, totalPlacements: 0, seenUnlocks: [], seals: [] };
+  let isSavingCareer = false;
+  let zenBreathCount = 0;
   let toastQueue = [];
   let toastTimer = null;
   let linesCleared = 0;
@@ -2685,11 +2787,60 @@
   let selectedSlot = -1;
   let drag = null;
   let hoverSnap = null;
+  let kbMode = false;
+  let kbPos = { r: 3, c: 3 };
+  let lastPointerX = -999;
+  let lastPointerY = -999;
+
+  function getModeBest(mode) {
+    if (mode === 'daily') return getDailyBest(todayKey);
+    if (mode === 'zen') return zenBest;
+    return classicBest;
+  }
+
+  function reconcileSeals(silent) {
+    if (typeof career.cleanKilns === 'number' && career.cleanKilns > career.cleanKilnsTotal) {
+      career.cleanKilnsTotal = career.cleanKilns;
+    }
+    const validIds = new Set(HANKO_SEALS.map(s => s.id));
+    const existing = [];
+    for (const id of (Array.isArray(career.seals) ? career.seals : [])) {
+      if (validIds.has(id) && !existing.includes(id)) existing.push(id);
+    }
+    career.seals = existing;
+    const checks = [
+      ['first-fire', career.linesTotal >= 1],
+      ['harmony', career.harmonyTotal >= 1 || career.pureGlazesTotal >= 1],
+      ['kintsugi', career.kintsugiTotal >= 1],
+      ['streak-3', career.bestStreak >= 3],
+      ['pure-glaze', career.pureGlazesTotal >= 1],
+      ['clean-kiln', career.cleanKilnsTotal >= 1]
+    ];
+    let changed = false;
+    for (const [id, met] of checks) {
+      if (met && !career.seals.includes(id)) {
+        career.seals.push(id);
+        changed = true;
+        if (!silent && !isUnranked) {
+          const seal = HANKO_SEALS.find(s => s.id === id);
+          if (seal) enqueueSealToast(seal);
+        }
+      }
+    }
+    if (changed && !isSavingCareer) {
+      saveCareer();
+    }
+    return changed;
+  }
 
   function loadPersistence() {
     try {
       const savedBest = parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10);
       if (!Number.isNaN(savedBest) && savedBest > 0) classicBest = savedBest;
+    } catch (_) {}
+    try {
+      const savedZenBest = parseInt(localStorage.getItem(STORAGE_ZEN_BEST) || '0', 10);
+      if (!Number.isNaN(savedZenBest) && savedZenBest > 0) zenBest = savedZenBest;
     } catch (_) {}
     try {
       const rawDaily = localStorage.getItem(STORAGE_DAILY);
@@ -2707,18 +2858,25 @@
           career.kintsugiTotal = Math.max(0, parseInt(parsed.kintsugiTotal || '0', 10) || 0);
           career.linesTotal = Math.max(0, parseInt(parsed.linesTotal || '0', 10) || 0);
           career.bestStreak = Math.max(0, parseInt(parsed.bestStreak || '0', 10) || 0);
-          career.cleanKilnsTotal = Math.max(0, parseInt(parsed.cleanKilnsTotal || '0', 10) || 0);
+          const cleanRaw = Math.max(
+            parseInt(parsed.cleanKilnsTotal || '0', 10) || 0,
+            parseInt(parsed.cleanKilns || '0', 10) || 0
+          );
+          career.cleanKilnsTotal = Math.max(0, cleanRaw);
+          career.harmonyTotal = Math.max(0, parseInt(parsed.harmonyTotal || '0', 10) || 0);
+          career.pureGlazesTotal = Math.max(0, parseInt(parsed.pureGlazesTotal || '0', 10) || 0);
           career.totalPlacements = parsed.totalPlacements !== undefined ? Math.max(0, parseInt(parsed.totalPlacements || '0', 10) || 0) : (career.bestAny > 0 ? 1 : 0);
           career.seenUnlocks = Array.isArray(parsed.seenUnlocks) ? parsed.seenUnlocks.slice() : [];
           career.seals = Array.isArray(parsed.seals) ? parsed.seals.slice() : [];
         }
       }
     } catch (_) {}
+    reconcileSeals(true);
     const todayBest = getDailyBest(todayKey);
-    career.bestAny = Math.max(career.bestAny, classicBest, todayBest);
+    career.bestAny = Math.max(career.bestAny, classicBest, todayBest, zenBest);
     try {
       const savedMode = localStorage.getItem(STORAGE_MODE);
-      if (savedMode === 'daily' || savedMode === 'classic') gameMode = savedMode;
+      if (savedMode === 'daily' || savedMode === 'classic' || savedMode === 'zen') gameMode = savedMode;
     } catch (_) {}
     try {
       const savedTheme = localStorage.getItem(STORAGE_THEME);
@@ -2728,7 +2886,7 @@
         activeTheme = THEMES[savedTheme];
       }
     } catch (_) {}
-    bestScore = gameMode === 'daily' ? getDailyBest(todayKey) : classicBest;
+    bestScore = getModeBest(gameMode);
   }
 
   function getDailyBest(dateKey) {
@@ -2741,7 +2899,14 @@
   }
 
   function saveCareer() {
-    try { localStorage.setItem(STORAGE_CAREER, JSON.stringify(career)); } catch (_) {}
+    if (isSavingCareer) return;
+    isSavingCareer = true;
+    try {
+      reconcileSeals(true);
+      localStorage.setItem(STORAGE_CAREER, JSON.stringify(career));
+    } catch (_) {} finally {
+      isSavingCareer = false;
+    }
   }
 
   function isThemeUnlocked(themeId) {
@@ -2802,10 +2967,12 @@
     }
     const item = toastQueue.shift();
     if (item.kind === 'seal') {
+      unlockToastEl.classList.add('seal-toast');
       unlockToastDotEl.style.background = 'var(--hanko-ink)';
-      unlockToastDotEl.style.boxShadow = 'none';
+      unlockToastDotEl.style.boxShadow = '0 0 0 2px var(--hanko-bg)';
       unlockToastTextEl.textContent = 'SEAL STAMPED · ' + item.seal.name.toUpperCase();
     } else {
+      unlockToastEl.classList.remove('seal-toast');
       const th = item.th;
       unlockToastDotEl.style.background = th.chipWell;
       unlockToastDotEl.style.boxShadow = 'inset 0 0 0 2px ' + th.chipBg;
@@ -2858,6 +3025,7 @@
   }
 
   function renderLedgerPane() {
+    reconcileSeals(true);
     ledgerLinesEl.textContent = String(career.linesTotal);
     ledgerStreakEl.textContent = career.bestStreak > 0 ? (career.bestStreak + '×') : '0';
     ledgerKintsugiEl.textContent = String(career.kintsugiTotal);
@@ -2961,9 +3129,12 @@
     studioDailyBestEl.textContent = 'Best ' + dBest;
     const dMedal = getMedalForScore(dBest);
     studioDailyMedalEl.innerHTML = dMedal ? renderMedalSealHTML(dMedal, true) : '';
+    studioZenBestEl.textContent = 'Best ' + zenBest;
 
     modeClassicBtn.classList.toggle('active', gameMode === 'classic');
     modeDailyBtn.classList.toggle('active', gameMode === 'daily');
+    modeZenBtn.classList.toggle('active', gameMode === 'zen');
+    studioZenCardBtn.classList.toggle('visible', gameMode === 'zen');
 
     const lockSvg = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     paletteGridEl.innerHTML = THEME_ORDER.map((id) => {
@@ -2999,13 +3170,13 @@
   }
 
   function setGameMode(mode) {
-    if (mode !== 'classic' && mode !== 'daily') return;
+    if (mode !== 'classic' && mode !== 'daily' && mode !== 'zen') return;
     if (gameMode === mode) return;
     gameMode = mode;
     try { localStorage.setItem(STORAGE_MODE, gameMode); } catch (_) {}
     todayKey = getLocalDateKey();
     todayLabel = getLocalDateLabel();
-    bestScore = gameMode === 'daily' ? getDailyBest(todayKey) : classicBest;
+    bestScore = getModeBest(gameMode);
     newGame();
     renderStudioSheet();
   }
@@ -3222,17 +3393,18 @@
     const lipH = Math.max(2.5, size * 0.095);
 
     if (ghost) {
+      const invalid = !!o.invalid;
       // Soft glaze tint with a crisp dashed inner rim, so the landing cell reads precisely.
       roundRectPath(ctx, x + 1, y + 1, size - 2, size - 2, r);
-      ctx.fillStyle = g.body;
-      ctx.globalAlpha = alpha * (activeTheme.isDark ? 0.38 : 0.30);
+      ctx.fillStyle = invalid ? '#C85A3A' : g.body;
+      ctx.globalAlpha = invalid ? 0.14 : (alpha * (activeTheme.isDark ? 0.38 : 0.30));
       ctx.fill();
-      ctx.globalAlpha = alpha * 0.94;
+      ctx.globalAlpha = invalid ? 0.62 : (alpha * 0.94);
       const inset = Math.max(3, size * 0.13);
       roundRectPath(ctx, x + inset, y + inset, size - inset * 2, size - inset * 2, Math.max(2.5, r - inset * 0.55));
       ctx.setLineDash([Math.max(2.4, size * 0.11), Math.max(2.2, size * 0.085)]);
       ctx.lineDashOffset = size * 0.04;
-      ctx.strokeStyle = activeTheme.isDark ? g.light : g.dark;
+      ctx.strokeStyle = invalid ? '#C85A3A' : (activeTheme.isDark ? g.light : g.dark);
       ctx.lineWidth = Math.max(1.15, size * 0.038);
       ctx.stroke();
       ctx.restore();
@@ -3479,7 +3651,60 @@
     const glazeAt = previewGlazeAt(piece, best.r, best.c);
     const harmonyRows = completingRows.map(r => lineGlazeMajority('row', r, glazeAt));
     const harmonyCols = completingCols.map(c => lineGlazeMajority('col', c, glazeAt));
-    return { r: best.r, c: best.c, piece, completingRows, completingCols, harmonyRows, harmonyCols };
+    return { r: best.r, c: best.c, piece, valid: true, completingRows, completingCols, harmonyRows, harmonyCols };
+  }
+
+  function buildSnapAt(piece, r, c) {
+    const { rows, cols } = shapeBounds(piece.cells);
+    const cr = Math.max(0, Math.min(GRID - rows, r));
+    const cc = Math.max(0, Math.min(GRID - cols, c));
+    const valid = canPlaceAt(piece.cells, cr, cc);
+    if (!valid) {
+      return { r: cr, c: cc, piece, valid: false, completingRows: [], completingCols: [], harmonyRows: [], harmonyCols: [] };
+    }
+    const { completingRows, completingCols } = getCompletingLines(piece.cells, cr, cc);
+    const glazeAt = previewGlazeAt(piece, cr, cc);
+    const harmonyRows = completingRows.map(rr => lineGlazeMajority('row', rr, glazeAt));
+    const harmonyCols = completingCols.map(cc2 => lineGlazeMajority('col', cc2, glazeAt));
+    return { r: cr, c: cc, piece, valid: true, completingRows, completingCols, harmonyRows, harmonyCols };
+  }
+
+  function findNearestValidPos(piece, prefR, prefC) {
+    const { rows, cols } = shapeBounds(piece.cells);
+    const clampedR = Math.max(0, Math.min(GRID - rows, prefR));
+    const clampedC = Math.max(0, Math.min(GRID - cols, prefC));
+    if (canPlaceAt(piece.cells, clampedR, clampedC)) return { r: clampedR, c: clampedC };
+    let best = null;
+    let bestDist = Infinity;
+    for (let r = 0; r <= GRID - rows; r++) {
+      for (let c = 0; c <= GRID - cols; c++) {
+        if (!canPlaceAt(piece.cells, r, c)) continue;
+        const d = Math.hypot(r - clampedR, c - clampedC);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { r, c };
+        }
+      }
+    }
+    return best || { r: clampedR, c: clampedC };
+  }
+
+  function selectSlotByKeyboard(slotIdx) {
+    if (isGameOver) return false;
+    const piece = tray[slotIdx];
+    if (!piece) return false;
+    selectedSlot = slotIdx;
+    kbMode = true;
+    const pos = findNearestValidPos(piece, kbPos.r, kbPos.c);
+    kbPos.r = pos.r;
+    kbPos.c = pos.c;
+    hoverSnap = buildSnapAt(piece, kbPos.r, kbPos.c);
+    lastHoverKey = kbPos.r + ',' + kbPos.c;
+    Sound.pickup();
+    haptic(8);
+    renderAllTraySlots();
+    updateRotateUI();
+    return true;
   }
 
   function spawnCeramicBurst(r, c, glazeIdx) {
@@ -3784,6 +4009,11 @@
       for (const ks of createdKintsugi) spawnKintsugiBurst(ks.r, ks.c, false);
 
       Sound.clear(totalLines, streak);
+      if (isKintsugiPayoff || isMultiKintsugi) {
+        haptic([16, 28, 22]);
+      } else {
+        haptic([12, 24, 16]);
+      }
       if (isKintsugiPayoff) Sound.kintsugi(true);
       else if (isMultiKintsugi) Sound.kintsugi(false);
       else if (anyPure) Sound.harmony(true);
@@ -3839,14 +4069,16 @@
       if (!isUnranked) {
         career.linesTotal += totalLines;
         if (streak > career.bestStreak) career.bestStreak = streak;
+        if (anyHarmony || anyPure) career.harmonyTotal++;
+        if (anyPure) career.pureGlazesTotal++;
         if (isCleanKiln) career.cleanKilnsTotal++;
-        saveCareer();
         awardSeal('first-fire', false);
         if (anyHarmony || anyPure) awardSeal('harmony', false);
         if (isMultiKintsugi || isKintsugiPayoff) awardSeal('kintsugi', false);
         if (streak >= 3) awardSeal('streak-3', false);
         if (anyPure) awardSeal('pure-glaze', false);
         if (isCleanKiln) awardSeal('clean-kiln', false);
+        saveCareer();
       }
 
       const floaterKind = isKintsugiPayoff ? 'kintsugi2x' : isMultiKintsugi ? 'kintsugi' : anyPure ? 'pure' : anyHarmony ? 'harmony' : '';
@@ -3862,12 +4094,16 @@
       streak = 0;
     }
 
+    if (totalLines === 0) haptic(14);
     if (!isUnranked) {
       if (score > bestScore) {
         bestScore = score;
         if (gameMode === 'daily') {
           dailyRecords[todayKey] = { best: bestScore };
           saveDailyRecords();
+        } else if (gameMode === 'zen') {
+          zenBest = bestScore;
+          try { localStorage.setItem(STORAGE_ZEN_BEST, String(zenBest)); } catch (_) {}
         } else {
           classicBest = bestScore;
           try { localStorage.setItem(STORAGE_BEST, String(classicBest)); } catch (_) {}
@@ -3899,8 +4135,13 @@
     if (gameMode === 'daily') {
       dailyPillEl.textContent = 'DAILY · ' + todayLabel;
       dailyPillEl.classList.add('visible');
+      zenPillEl.classList.remove('visible');
+    } else if (gameMode === 'zen') {
+      dailyPillEl.classList.remove('visible');
+      zenPillEl.classList.add('visible');
     } else {
       dailyPillEl.classList.remove('visible');
+      zenPillEl.classList.remove('visible');
     }
     if (streak >= 2) {
       streakPillEl.textContent = streak + '×';
@@ -3976,30 +4217,115 @@
     checkGameOver();
   }
 
-  function checkGameOver() {
-    const remaining = tray.filter(Boolean);
-    if (remaining.length === 0) return;
-    const anyFitsNow = remaining.some(p => canPlaceAnywhere(p.cells));
-    if (anyFitsNow) return;
+  function triggerZenBreath() {
+    const now = performance.now();
+    const candidates = [];
+    for (let r = 0; r < GRID; r++) {
+      let count = 0;
+      for (let c = 0; c < GRID; c++) if (board[r][c]) count++;
+      if (count > 0) candidates.push({ type: 'row', idx: r, count });
+    }
+    for (let c = 0; c < GRID; c++) {
+      let count = 0;
+      for (let r = 0; r < GRID; r++) if (board[r][c]) count++;
+      if (count > 0) candidates.push({ type: 'col', idx: c, count });
+    }
+    if (candidates.length === 0) return false;
+    candidates.sort((a, b) => b.count - a.count);
 
-    if (rotateTokens > 0 && remaining.some(p => canPlaceWithAnyRotation(p.cells))) {
-      updateRotateUI();
-      return;
+    const picked = [candidates[0]];
+    const covered = new Set();
+    const markCovered = (line) => {
+      if (line.type === 'row') {
+        for (let c = 0; c < GRID; c++) if (board[line.idx][c]) covered.add(line.idx * GRID + c);
+      } else {
+        for (let r = 0; r < GRID; r++) if (board[r][line.idx]) covered.add(r * GRID + line.idx);
+      }
+    };
+    markCovered(picked[0]);
+
+    if (candidates.length > 1) {
+      let bestSecond = null;
+      let bestGain = -1;
+      for (let i = 1; i < candidates.length; i++) {
+        const cand = candidates[i];
+        let gain = 0;
+        if (cand.type === 'row') {
+          for (let c = 0; c < GRID; c++) if (board[cand.idx][c] && !covered.has(cand.idx * GRID + c)) gain++;
+        } else {
+          for (let r = 0; r < GRID; r++) if (board[r][cand.idx] && !covered.has(r * GRID + cand.idx)) gain++;
+        }
+        if (gain > bestGain || (gain === bestGain && cand.count > (bestSecond ? bestSecond.count : -1))) {
+          bestGain = gain;
+          bestSecond = cand;
+        }
+      }
+      if (bestSecond) picked.push(bestSecond);
     }
 
-    isGameOver = true;
-    updateRotateUI();
-    Sound.gameOver();
+    const toClear = new Map();
+    for (const line of picked) {
+      kilnWaveGlow.push({
+        type: line.type,
+        idx: line.idx,
+        start: now,
+        duration: 760,
+        level: 'zen',
+        glaze: 3,
+        kintsugi: false,
+        zenBreath: true,
+        seed: nextTileId++
+      });
+      if (line.type === 'row') {
+        for (let c = 0; c < GRID; c++) if (board[line.idx][c]) toClear.set(line.idx * GRID + c, [line.idx, c]);
+      } else {
+        for (let r = 0; r < GRID; r++) if (board[r][line.idx]) toClear.set(r * GRID + line.idx, [r, line.idx]);
+      }
+    }
 
-    setTimeout(() => {
-      if (!isGameOver) return;
-      finalScoreEl.textContent = String(score);
-      finalBestEl.textContent = String(bestScore);
-      finalLinesEl.textContent = String(linesCleared);
-      finalStreakEl.textContent = String(bestStreak);
-      finalKintsugiEl.textContent = String(kintsugiCount);
-      modalStatsEl.classList.toggle('has-kintsugi', kintsugiCount >= 1);
-      newBestTagEl.classList.toggle('visible', !isUnranked && score > 0 && score >= bestScore);
+    for (const [r, c] of toClear.values()) {
+      const cell = board[r][c];
+      if (!cell) continue;
+      const dist = Math.hypot(r - 3.5, c - 3.5);
+      const delay = Math.round(dist * 28);
+      clearingCells.push({
+        r, c,
+        glaze: cell.glaze,
+        id: cell.id,
+        start: now + delay,
+        duration: 300,
+        burstDone: false
+      });
+      board[r][c] = null;
+    }
+
+    zenBreathCount++;
+    Sound.zenBreath();
+    haptic([12, 24, 16]);
+    addFloater(boardPx / 2, boardPx * 0.44, 'KILN BREATHED', picked.length + (picked.length === 1 ? ' LINE CLEARED' : ' LINES CLEARED'), activeTheme.floaterGold, 'zenBreath');
+    renderAllTraySlots();
+    updateRotateUI();
+    updateHUD();
+    return true;
+  }
+
+  function populateSummaryModal(isZenCardPreview) {
+    finalScoreEl.textContent = String(score);
+    finalBestEl.textContent = String(bestScore);
+    finalLinesEl.textContent = String(linesCleared);
+    finalStreakEl.textContent = String(bestStreak);
+    finalKintsugiEl.textContent = String(kintsugiCount);
+    modalStatsEl.classList.toggle('has-kintsugi', kintsugiCount >= 1);
+    newBestTagEl.classList.toggle('visible', !isUnranked && score > 0 && score >= bestScore);
+    if (isZenCardPreview) {
+      gameoverEyebrowTextEl.textContent = isUnranked ? 'ZEN KILN · UNRANKED' : 'ZEN KILN · STUDIO PRINT';
+      document.getElementById('gameover-title').textContent = 'ZEN FIRING';
+      playAgainBtn.textContent = 'Keep Firing';
+      gameoverMedalWrapEl.innerHTML = '';
+      gameoverMedalWrapEl.classList.remove('visible');
+    } else {
+      document.getElementById('gameover-title').textContent = 'KILN COOLED';
+      playAgainBtn.textContent = 'Play Again';
       if (isUnranked) {
         gameoverEyebrowTextEl.textContent = 'KILN LAB · UNRANKED';
         gameoverMedalWrapEl.innerHTML = '';
@@ -4018,14 +4344,48 @@
         gameoverMedalWrapEl.innerHTML = '';
         gameoverMedalWrapEl.classList.remove('visible');
       }
-      modalEl.classList.add('open');
+    }
+    modalEl.classList.add('open');
+  }
+
+  function checkGameOver() {
+    const remaining = tray.filter(Boolean);
+    if (remaining.length === 0) return;
+    const anyFitsNow = remaining.some(p => canPlaceAnywhere(p.cells));
+    if (anyFitsNow) return;
+
+    if (rotateTokens > 0 && remaining.some(p => canPlaceWithAnyRotation(p.cells))) {
+      updateRotateUI();
+      return;
+    }
+
+    if (gameMode === 'zen') {
+      let guard = 0;
+      while (guard < 3) {
+        guard++;
+        const breathed = triggerZenBreath();
+        if (!breathed) break;
+        if (remaining.some(p => canPlaceAnywhere(p.cells))) break;
+      }
+      return;
+    }
+
+    isGameOver = true;
+    updateRotateUI();
+    Sound.gameOver();
+
+    setTimeout(() => {
+      if (!isGameOver) return;
+      populateSummaryModal(false);
     }, 360);
   }
 
   function newGame() {
     todayKey = getLocalDateKey();
     todayLabel = getLocalDateLabel();
-    bestScore = gameMode === 'daily' ? getDailyBest(todayKey) : classicBest;
+    bestScore = getModeBest(gameMode);
+    kbMode = false;
+    zenBreathCount = 0;
     runRng = gameMode === 'daily' ? mulberry32(hashDateSeed(todayKey)) : Math.random;
     board = Array.from({ length: GRID }, () => Array(GRID).fill(null));
     tray = [null, null, null];
@@ -4064,6 +4424,8 @@
     e.preventDefault();
 
     Sound.pickup();
+    haptic(8);
+    kbMode = false;
     const dims = renderDragCanvas(piece);
     drag = {
       slot: slotIdx,
@@ -4140,7 +4502,13 @@
       return;
     }
 
-    if (!drag && selectedSlot !== -1 && tray[selectedSlot] && !isGameOver) {
+    const movedMouse = Math.hypot(e.clientX - lastPointerX, e.clientY - lastPointerY) > 2;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    if (movedMouse && kbMode) {
+      kbMode = false;
+    }
+    if (!drag && !kbMode && selectedSlot !== -1 && tray[selectedSlot] && !isGameOver) {
       const rect = boardCanvas.getBoundingClientRect();
       if (e.clientX >= rect.left - 24 && e.clientX <= rect.right + 24 &&
           e.clientY >= rect.top - 24 && e.clientY <= rect.bottom + 24) {
@@ -4208,7 +4576,7 @@
     const medal = gameMode === 'daily' ? getMedalForScore(score) : null;
     const header = gameMode === 'daily'
       ? ('KILN · DAILY ' + todayLabel + (medal ? ' · ' + medal.name : ''))
-      : 'KILN · CLASSIC';
+      : (gameMode === 'zen' ? 'KILN · ZEN KILN' : 'KILN · CLASSIC');
     const statsParts = [
       'Score ' + score.toLocaleString(),
       'Lines ' + linesCleared,
@@ -4414,7 +4782,9 @@
 
     // Right side: Mode label + optional Kyoto Craft Medal Seal
     const medal = (!isUnranked && gameMode === 'daily') ? getMedalForScore(score) : null;
-    const baseTag = gameMode === 'daily' ? ('DAILY KILN · ' + todayLabel) : 'CLASSIC STUDIO';
+    const baseTag = gameMode === 'daily'
+      ? ('DAILY KILN · ' + todayLabel)
+      : (gameMode === 'zen' ? 'ZEN KILN' : 'CLASSIC STUDIO');
     const modeTag = isUnranked ? (baseTag + ' · UNRANKED') : baseTag;
     ctx.save();
     ctx.font = '700 18px ' + font;
@@ -4647,12 +5017,28 @@
 
   window.__renderKilnCardDataUrl = () => renderKilnCardCanvas().toDataURL('image/png');
 
-  playAgainBtn.addEventListener('click', () => newGame());
+  playAgainBtn.addEventListener('click', () => {
+    if (!isGameOver && gameMode === 'zen') {
+      modalEl.classList.remove('open');
+    } else {
+      newGame();
+    }
+  });
+  modalEl.addEventListener('click', (e) => {
+    if (e.target === modalEl && !isGameOver && gameMode === 'zen') {
+      modalEl.classList.remove('open');
+    }
+  });
   shareTextBtn.addEventListener('click', handleShareText);
   shareCardBtn.addEventListener('click', handleShareCard);
   studioBtn.addEventListener('click', openStudioSheet);
   studioCloseXBtn.addEventListener('click', closeStudioSheet);
   studioDoneBtn.addEventListener('click', closeStudioSheet);
+  studioZenCardBtn.addEventListener('click', () => {
+    Sound.pickup();
+    closeStudioSheet();
+    populateSummaryModal(true);
+  });
   studioModalEl.addEventListener('click', (e) => {
     if (e.target === studioModalEl) closeStudioSheet();
   });
@@ -4663,6 +5049,10 @@
   modeDailyBtn.addEventListener('click', () => {
     Sound.pickup();
     setGameMode('daily');
+  });
+  modeZenBtn.addEventListener('click', () => {
+    Sound.pickup();
+    setGameMode('zen');
   });
   paletteGridEl.addEventListener('click', (e) => {
     const btn = e.target.closest('.swatch-card');
@@ -4750,27 +5140,89 @@
       return;
     }
     if (modalEl.classList.contains('open') || isGameOver) {
+      if (e.key === 'Escape' && !isGameOver && gameMode === 'zen') {
+        e.preventDefault();
+        modalEl.classList.remove('open');
+        return;
+      }
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        newGame();
+        if (!isGameOver && gameMode === 'zen') modalEl.classList.remove('open');
+        else newGame();
       }
       return;
     }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key >= '0' && e.key <= '9') {
       labCodeBuf = (labCodeBuf + e.key).slice(-4);
       if (labCodeBuf === '1234') {
         labCodeBuf = '';
+        kbMode = false;
+        selectedSlot = -1;
+        hoverSnap = null;
+        renderAllTraySlots();
         e.preventDefault();
         openKilnLab();
         return;
       }
-    } else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === '1' || e.key === '2' || e.key === '3') {
+        e.preventDefault();
+        selectSlotByKeyboard(Number(e.key) - 1);
+        return;
+      }
+    } else {
       labCodeBuf = '';
     }
+
+    const dirMap = {
+      ArrowUp: [-1, 0], w: [-1, 0], W: [-1, 0],
+      ArrowDown: [1, 0], s: [1, 0], S: [1, 0],
+      ArrowLeft: [0, -1], a: [0, -1], A: [0, -1],
+      ArrowRight: [0, 1], d: [0, 1], D: [0, 1]
+    };
+    const delta = dirMap[e.key];
+    if (delta) {
+      e.preventDefault();
+      if (selectedSlot === -1 || !tray[selectedSlot]) {
+        const firstIdx = tray.findIndex(Boolean);
+        if (firstIdx === -1) return;
+        selectSlotByKeyboard(firstIdx);
+        return;
+      }
+      const piece = tray[selectedSlot];
+      const { rows, cols } = shapeBounds(piece.cells);
+      kbMode = true;
+      kbPos.r = Math.max(0, Math.min(GRID - rows, kbPos.r + delta[0]));
+      kbPos.c = Math.max(0, Math.min(GRID - cols, kbPos.c + delta[1]));
+      hoverSnap = buildSnapAt(piece, kbPos.r, kbPos.c);
+      noteHoverCell(hoverSnap);
+      return;
+    }
+
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (selectedSlot !== -1 && tray[selectedSlot] && hoverSnap && hoverSnap.valid !== false) {
+        e.preventDefault();
+        const placed = placePiece(selectedSlot, hoverSnap.r, hoverSnap.c);
+        if (placed) {
+          kbMode = false;
+          hoverSnap = null;
+        }
+      }
+      return;
+    }
+
     if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       triggerRotate();
+      if (kbMode && selectedSlot !== -1 && tray[selectedSlot]) {
+        const piece = tray[selectedSlot];
+        const { rows, cols } = shapeBounds(piece.cells);
+        kbPos.r = Math.max(0, Math.min(GRID - rows, kbPos.r));
+        kbPos.c = Math.max(0, Math.min(GRID - cols, kbPos.c));
+        hoverSnap = buildSnapAt(piece, kbPos.r, kbPos.c);
+      }
     } else if (e.key === 'Escape') {
+      kbMode = false;
       selectedSlot = -1;
       hoverSnap = null;
       renderAllTraySlots();
@@ -5067,6 +5519,19 @@
           bctx.stroke();
         }
         bctx.restore();
+      } else if (w.zenBreath) {
+        const zAlpha = Math.sin(Math.min(1, t) * Math.PI);
+        const grad = w.type === 'row'
+          ? bctx.createLinearGradient(lx, ly, lx + lw, ly)
+          : bctx.createLinearGradient(lx, ly, lx, ly + lh);
+        grad.addColorStop(0, 'rgba(232, 182, 89, ' + (0.14 * zAlpha).toFixed(3) + ')');
+        grad.addColorStop(0.5, 'rgba(244, 206, 118, ' + (0.56 * zAlpha).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(232, 182, 89, ' + (0.14 * zAlpha).toFixed(3) + ')');
+        bctx.fillStyle = grad;
+        bctx.fill();
+        bctx.strokeStyle = 'rgba(236, 190, 96, ' + (0.62 * zAlpha).toFixed(3) + ')';
+        bctx.lineWidth = 1.6;
+        bctx.stroke();
       } else if (w.level === 'harmony') {
         const g = GLAZES[w.glaze] || GLAZES[0];
         bctx.fillStyle = g.body;
@@ -5155,11 +5620,13 @@
     if (hoverSnap) {
       const r0 = hoverSnap.r, c0 = hoverSnap.c, piece = hoverSnap.piece;
       const willClear = hotRows.size > 0 || hotCols.size > 0;
+      const isInvalid = hoverSnap.valid === false;
       for (const [dr, dc] of piece.cells) {
         const cr = cellRect(r0 + dr, c0 + dc);
         drawCeramicTile(bctx, cr.x, cr.y, cr.size, piece.glaze, piece.id, {
           ghost: true,
-          alpha: willClear ? 0.62 : 0.42
+          invalid: isInvalid,
+          alpha: isInvalid ? 0.35 : (willClear ? 0.62 : 0.48)
         });
       }
     }
@@ -5420,6 +5887,22 @@
     getCareer: () => JSON.parse(JSON.stringify(career)),
     isUnranked: () => isUnranked,
     awardSealForTest: (id, silent) => awardSeal(id, !!silent),
+    reconcileSeals: (silent) => reconcileSeals(silent !== false),
+    setCareerForTest: (patch) => {
+      if (patch && typeof patch === 'object') {
+        Object.assign(career, patch);
+        reconcileSeals(true);
+        saveCareer();
+        renderLedgerPane();
+      }
+    },
+    getMode: () => gameMode,
+    setGameMode: (m) => setGameMode(m),
+    getZenBreathCount: () => zenBreathCount,
+    getHoverSnap: () => hoverSnap ? { r: hoverSnap.r, c: hoverSnap.c, valid: hoverSnap.valid !== false, kbMode } : null,
+    getSelectedSlot: () => selectedSlot,
+    isGameOver: () => isGameOver,
+    checkGameOver: () => checkGameOver(),
     setStudioTab: (tab) => setStudioTab(tab),
     openKilnLab: () => openKilnLab(),
     closeKilnLab: () => closeKilnLab(),
