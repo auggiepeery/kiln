@@ -145,12 +145,35 @@
   }
 
   .stat-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     font-size: 9.5px;
     font-weight: 600;
     letter-spacing: 0.14em;
     color: var(--muted);
     text-transform: uppercase;
     margin-bottom: 3px;
+  }
+
+  .pb-dot {
+    position: absolute;
+    right: calc(100% + 5px);
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #E2A93E, #C85A3A);
+    box-shadow: 0 0 0 2px rgba(212, 154, 53, 0.22);
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+    transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .pb-dot.active {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
   }
 
   .stat-value {
@@ -589,6 +612,24 @@
     border: 1px solid rgba(44, 38, 33, 0.06);
   }
 
+  .modal-stats.has-kintsugi {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 12px 6px;
+  }
+
+  .modal-stat-kintsugi {
+    display: none;
+  }
+
+  .modal-stats.has-kintsugi .modal-stat-kintsugi {
+    display: block;
+  }
+
+  .modal-stat-kintsugi .modal-stat-val {
+    color: #9A6B17;
+  }
+
   .modal-stat-val {
     font-size: 18px;
     font-weight: 700;
@@ -666,7 +707,7 @@
         <div class="score-cluster">
           <span class="streak-pill" id="streak-pill" aria-live="polite">2×</span>
           <div class="stat">
-            <span class="stat-label">Score</span>
+            <span class="stat-label"><span class="pb-dot" id="pb-dot" aria-hidden="true"></span>Score</span>
             <span class="stat-value" id="score-val">0</span>
           </div>
         </div>
@@ -746,7 +787,7 @@
     <h2 class="modal-title" id="gameover-title">KILN COOLED</h2>
     <div class="new-best-tag" id="new-best-tag">New Best</div>
     <div class="modal-score-big" id="final-score">0</div>
-    <div class="modal-stats">
+    <div class="modal-stats" id="modal-stats">
       <div>
         <div class="modal-stat-val" id="final-best">0</div>
         <div class="modal-stat-lbl">Best</div>
@@ -759,6 +800,10 @@
         <div class="modal-stat-val" id="final-streak">0</div>
         <div class="modal-stat-lbl">Streak</div>
       </div>
+      <div class="modal-stat-kintsugi">
+        <div class="modal-stat-val" id="final-kintsugi">0</div>
+        <div class="modal-stat-lbl">Kintsugi</div>
+      </div>
     </div>
     <button class="primary-btn" id="play-again-btn" type="button">Play Again</button>
   </div>
@@ -770,6 +815,7 @@
 
   const GRID = 8;
   const MAX_TOKENS = 3;
+  const MAX_KINTSUGI_SOCKETS = 3;
   const LINES_PER_TOKEN = 3;
   const STORAGE_BEST = 'kiln_best_v1';
   const STORAGE_MUTE = 'kiln_mute_v1';
@@ -826,6 +872,7 @@
   const slotEls = Array.from(trayEl.querySelectorAll('.tray-slot'));
   const scoreEl = document.getElementById('score-val');
   const bestEl = document.getElementById('best-val');
+  const pbDotEl = document.getElementById('pb-dot');
   const streakPillEl = document.getElementById('streak-pill');
   const rotateBtn = document.getElementById('rotate-btn');
   const tokenCountEl = document.getElementById('token-count');
@@ -841,6 +888,8 @@
   const finalBestEl = document.getElementById('final-best');
   const finalLinesEl = document.getElementById('final-lines');
   const finalStreakEl = document.getElementById('final-streak');
+  const finalKintsugiEl = document.getElementById('final-kintsugi');
+  const modalStatsEl = document.getElementById('modal-stats');
   const playAgainBtn = document.getElementById('play-again-btn');
 
   function buildGrainOverlay() {
@@ -1071,6 +1120,36 @@
       }
     }
 
+    function kintsugi(payoff) {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.03;
+      // Warm molten-gold ceramic singing-bowl chord; payoff adds a crystalline upper bell.
+      const partials = payoff
+        ? [[329.63, 0.068, 1.85], [493.88, 0.052, 1.7], [659.25, 0.044, 1.55], [987.77, 0.026, 1.35], [1318.5, 0.018, 1.15]]
+        : [[293.66, 0.062, 1.65], [440.00, 0.046, 1.5], [587.33, 0.034, 1.35], [880.00, 0.018, 1.1]];
+      for (const [freq, amp, dur] of partials) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.03);
+
+        const beat = c.createOscillator();
+        const bg = c.createGain();
+        beat.type = 'sine';
+        beat.frequency.setValueAtTime(freq * 1.0035, now);
+        bg.gain.setValueAtTime(0.0001, now);
+        bg.gain.exponentialRampToValueAtTime(amp * 0.42, now + 0.07);
+        bg.gain.exponentialRampToValueAtTime(0.0003, now + dur * 0.9);
+        beat.connect(bg); bg.connect(c.destination);
+        beat.start(now); beat.stop(now + dur);
+      }
+    }
+
     function rotate() {
       const c = ensure(); if (!c) return;
       const now = c.currentTime;
@@ -1130,7 +1209,7 @@
     return {
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, rotate, tokenEarn, gameOver
+      pickup, hoverTick, place, clear, harmony, kintsugi, rotate, tokenEarn, gameOver
     };
   })();
 
@@ -1142,6 +1221,8 @@
   let linesCleared = 0;
   let streak = 0;
   let bestStreak = 0;
+  let kintsugiCount = 0;
+  const kintsugiSockets = new Map();
   let rotateTokens = 1;
   let linesTowardToken = 0;
   let movesMade = 0;
@@ -1334,13 +1415,13 @@
       s = (s * 1664525 + 1013904223) >>> 0;
       return s / 4294967296;
     };
-    const count = 4 + (id % 3);
+    const count = 6 + (id % 4);
     for (let i = 0; i < count; i++) {
       out.push({
-        x: 0.16 + next() * 0.68,
-        y: 0.18 + next() * 0.62,
-        r: 0.022 + next() * 0.024,
-        light: next() > 0.48
+        x: 0.14 + next() * 0.72,
+        y: 0.16 + next() * 0.66,
+        rPx: 0.7 + next() * 0.9,
+        light: next() > 0.44
       });
     }
     return out;
@@ -1416,14 +1497,14 @@
     ctx.fill();
 
     const specks = tileSpeckles(tileId || 1);
+    const sizeScale = Math.min(1, size / 42);
     for (const sp of specks) {
+      const rad = Math.max(0.65, sp.rPx * sizeScale);
       ctx.beginPath();
-      ctx.arc(x + sp.x * size, y + sp.y * faceH, Math.max(0.7, sp.r * size), 0, Math.PI * 2);
-      ctx.fillStyle = sp.light ? g.light : g.dark;
-      ctx.globalAlpha = alpha * (sp.light ? 0.32 : 0.24);
+      ctx.arc(x + sp.x * size, y + sp.y * faceH, rad, 0, Math.PI * 2);
+      ctx.fillStyle = sp.light ? 'rgba(255, 248, 236, 0.34)' : 'rgba(44, 30, 22, 0.22)';
       ctx.fill();
     }
-    ctx.globalAlpha = alpha;
 
     ctx.save();
     roundRectPath(ctx, x + 1, y + 1, size - 2, faceH - 2, Math.max(3, r - 1));
@@ -1520,14 +1601,19 @@
     slotEl.classList.toggle('unplaceable', !placeable);
 
     const { rows, cols } = shapeBounds(piece.cells);
-    const slotW = Math.max(76, slotEl.clientWidth - 10);
-    const slotH = Math.max(66, slotEl.clientHeight - 12);
-    const gap = 3;
-    const maxTile = Math.min(30, cellPx * 0.68);
-    const tile = Math.max(11, Math.min(
+    const padX = 10;
+    const padY = 14;
+    const slotW = Math.max(68, slotEl.clientWidth - padX * 2);
+    const slotH = Math.max(58, slotEl.clientHeight - padY * 2);
+    const gap = rows >= 4 || cols >= 4 ? 2.5 : 3;
+    const isCompact = rows <= 2 && cols <= 2;
+    const maxTile = isCompact
+      ? Math.min(31, cellPx * 0.72)
+      : Math.min(26, cellPx * 0.62);
+    const tile = Math.max(10, Math.min(
       maxTile,
-      Math.floor((slotW - gap * (cols - 1)) / cols),
-      Math.floor((slotH - gap * (rows - 1)) / rows)
+      Math.floor((slotW - 4 - gap * (cols - 1)) / cols),
+      Math.floor((slotH - 6 - gap * (rows - 1)) / rows)
     ));
 
     const w = Math.ceil(cols * tile + (cols - 1) * gap + 4);
@@ -1655,6 +1741,30 @@
     }
   }
 
+  function spawnKintsugiBurst(r, c, intense) {
+    const rect = cellRect(r, c);
+    const cx = rect.x + rect.size / 2;
+    const cy = rect.y + rect.size / 2;
+    const count = intense ? 14 : 7;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = (intense ? 1.8 : 0.9) + Math.random() * (intense ? 2.8 : 1.4);
+      particles.push({
+        x: cx + (Math.random() - 0.5) * rect.size * 0.35,
+        y: cy + (Math.random() - 0.5) * rect.size * 0.35,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (intense ? 1.2 : 0.6),
+        size: (intense ? 2.2 : 1.6) + Math.random() * 2.2,
+        color: i % 3 === 0 ? '#FFF7DC' : (i % 3 === 1 ? '#F5D27B' : '#D8A136'),
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.2,
+        life: 0,
+        maxLife: (intense ? 560 : 420) + Math.random() * 240,
+        kind: i % 2 === 0 ? 'ember' : 'shard'
+      });
+    }
+  }
+
   function addFloater(x, y, text, sub, color, kind) {
     const clampedX = Math.max(66, Math.min(boardPx - 66, x));
     const clampedY = Math.max(46, Math.min(boardPx - 36, y));
@@ -1722,20 +1832,80 @@
       const mult = 1 + (streak - 1) * 0.5;
 
       const lineInfos = [];
-      for (const r of fullRows) lineInfos.push({ type: 'row', idx: r, ...lineGlazeMajority('row', r, boardGlazeAt) });
-      for (const c of fullCols) lineInfos.push({ type: 'col', idx: c, ...lineGlazeMajority('col', c, boardGlazeAt) });
+      for (const r of fullRows) lineInfos.push({ type: 'row', idx: r, ...lineGlazeMajority('row', r, boardGlazeAt), kintsugiHit: false });
+      for (const c of fullCols) lineInfos.push({ type: 'col', idx: c, ...lineGlazeMajority('col', c, boardGlazeAt), kintsugiHit: false });
+
+      // Check armed Kintsugi sockets passing through cleared lines BEFORE creating new ones
+      const consumedKintsugi = [];
+      const consumedKeys = new Set();
+      for (const info of lineInfos) {
+        if (info.type === 'row') {
+          for (let c = 0; c < GRID; c++) {
+            const key = info.idx * GRID + c;
+            if (kintsugiSockets.has(key)) {
+              info.kintsugiHit = true;
+              if (!consumedKeys.has(key)) {
+                consumedKeys.add(key);
+                consumedKintsugi.push({ r: info.idx, c });
+              }
+            }
+          }
+        } else {
+          for (let r = 0; r < GRID; r++) {
+            const key = r * GRID + info.idx;
+            if (kintsugiSockets.has(key)) {
+              info.kintsugiHit = true;
+              if (!consumedKeys.has(key)) {
+                consumedKeys.add(key);
+                consumedKintsugi.push({ r, c: info.idx });
+              }
+            }
+          }
+        }
+      }
+      for (const key of consumedKeys) kintsugiSockets.delete(key);
+
+      const isMultiKintsugi = totalLines >= 2;
+      const isKintsugiPayoff = consumedKintsugi.length > 0;
+      if (isKintsugiPayoff) kintsugiCount += consumedKintsugi.length;
+      else if (isMultiKintsugi) kintsugiCount++;
+
       const share = baseLinePts / totalLines;
       let weighted = 0;
       let anyHarmony = false;
       let anyPure = false;
       for (const info of lineInfos) {
-        weighted += share * harmonyFactor(info.level);
+        const kFactor = info.kintsugiHit ? 2 : 1;
+        weighted += share * harmonyFactor(info.level) * kFactor;
         if (info.level === 'harmony') anyHarmony = true;
         if (info.level === 'pure') anyPure = true;
       }
       const clearPts = Math.round((weighted * mult) / 10) * 10;
       const plainPts = Math.round((baseLinePts * mult) / 10) * 10;
       score += clearPts;
+
+      // Forge new persistent gold-rimmed Kintsugi socket(s) at row+col cross intersections (max 3)
+      const createdKintsugi = [];
+      if (fullRows.length >= 1 && fullCols.length >= 1) {
+        for (const r of fullRows) {
+          for (const c of fullCols) {
+            const key = r * GRID + c;
+            if (!kintsugiSockets.has(key)) {
+              if (kintsugiSockets.size >= MAX_KINTSUGI_SOCKETS) {
+                let oldestKey = null;
+                let oldestAt = Infinity;
+                for (const [k, v] of kintsugiSockets) {
+                  if (v.createdAt < oldestAt) { oldestAt = v.createdAt; oldestKey = k; }
+                }
+                if (oldestKey !== null) kintsugiSockets.delete(oldestKey);
+              }
+              kintsugiSockets.set(key, { r, c, createdAt: now, seed: nextTileId++ });
+              createdKintsugi.push({ r, c });
+            }
+          }
+        }
+      }
+
       lastClear = {
         lines: totalLines,
         clearPts,
@@ -1743,19 +1913,27 @@
         bonus: clearPts - plainPts,
         harmony: anyHarmony,
         pure: anyPure,
-        label: anyPure ? 'PURE GLAZE' : anyHarmony ? 'HARMONY' : '',
-        linesInfo: lineInfos.map(i => ({ type: i.type, idx: i.idx, count: i.count, glaze: i.glaze, level: i.level }))
+        kintsugi: isMultiKintsugi || isKintsugiPayoff,
+        kintsugiPayoff: isKintsugiPayoff,
+        kintsugiSocketsCreated: createdKintsugi,
+        kintsugiSocketsConsumed: consumedKintsugi,
+        label: isKintsugiPayoff ? '2× KINTSUGI' : isMultiKintsugi ? 'KINTSUGI' : anyPure ? 'PURE GLAZE' : anyHarmony ? 'HARMONY' : '',
+        linesInfo: lineInfos.map(i => ({ type: i.type, idx: i.idx, count: i.count, glaze: i.glaze, level: i.level, kintsugiHit: i.kintsugiHit }))
       };
 
       const toClear = new Map();
       for (const info of lineInfos) {
+        const showKintsugiVein = isMultiKintsugi || info.kintsugiHit;
         kilnWaveGlow.push({
           type: info.type,
           idx: info.idx,
           start: now,
-          duration: info.level ? 640 : 420,
+          duration: showKintsugiVein ? 760 : (info.level ? 640 : 420),
           level: info.level,
-          glaze: info.glaze
+          glaze: info.glaze,
+          kintsugi: showKintsugiVein,
+          kintsugiPayoff: info.kintsugiHit,
+          seed: nextTileId++
         });
         if (info.type === 'row') {
           for (let c = 0; c < GRID; c++) toClear.set(info.idx * GRID + c, [info.idx, c]);
@@ -1783,8 +1961,13 @@
         board[r][c] = null;
       }
 
+      for (const ks of consumedKintsugi) spawnKintsugiBurst(ks.r, ks.c, true);
+      for (const ks of createdKintsugi) spawnKintsugiBurst(ks.r, ks.c, false);
+
       Sound.clear(totalLines, streak);
-      if (anyPure) Sound.harmony(true);
+      if (isKintsugiPayoff) Sound.kintsugi(true);
+      else if (isMultiKintsugi) Sound.kintsugi(false);
+      else if (anyPure) Sound.harmony(true);
       else if (anyHarmony) Sound.harmony(false);
 
       let earnedToken = false;
@@ -1812,13 +1995,20 @@
       }
 
       const subParts = [];
+      if (isKintsugiPayoff) subParts.push('2× KINTSUGI');
+      else if (isMultiKintsugi) subParts.push('KINTSUGI');
       if (anyPure) subParts.push('PURE GLAZE');
       else if (anyHarmony) subParts.push('HARMONY');
-      if (totalLines === 2) subParts.push('DOUBLE FIRE');
-      else if (totalLines === 3) subParts.push('TRIPLE FIRE');
-      else if (totalLines >= 4) subParts.push('GRAND KILN');
-      if (streak >= 2) subParts.push(streak + '× STREAK');
-      addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), '#9B3D22', anyPure ? 'pure' : anyHarmony ? 'harmony' : '');
+      if (!isMultiKintsugi) {
+        if (streak >= 2) subParts.push(streak + '× STREAK');
+      } else {
+        if (totalLines === 3) subParts.push('TRIPLE FIRE');
+        else if (totalLines >= 4) subParts.push('GRAND KILN');
+        if (streak >= 2) subParts.push(streak + '× STREAK');
+      }
+      const floaterKind = isKintsugiPayoff ? 'kintsugi2x' : isMultiKintsugi ? 'kintsugi' : anyPure ? 'pure' : anyHarmony ? 'harmony' : '';
+      const floaterColor = (isKintsugiPayoff || isMultiKintsugi) ? '#8F6112' : '#9B3D22';
+      addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), floaterColor, floaterKind);
     } else {
       streak = 0;
     }
@@ -1842,6 +2032,7 @@
 
   function updateHUD() {
     bestEl.textContent = String(bestScore);
+    pbDotEl.classList.toggle('active', score > 0 && score >= bestScore);
     if (streak >= 2) {
       streakPillEl.textContent = streak + '×';
       streakPillEl.classList.add('active');
@@ -1928,6 +2119,8 @@
       finalBestEl.textContent = String(bestScore);
       finalLinesEl.textContent = String(linesCleared);
       finalStreakEl.textContent = String(bestStreak);
+      finalKintsugiEl.textContent = String(kintsugiCount);
+      modalStatsEl.classList.toggle('has-kintsugi', kintsugiCount >= 1);
       newBestTagEl.classList.toggle('visible', score > 0 && score >= bestScore);
       modalEl.classList.add('open');
     }, 360);
@@ -1942,6 +2135,8 @@
     linesCleared = 0;
     streak = 0;
     bestStreak = 0;
+    kintsugiCount = 0;
+    kintsugiSockets.clear();
     rotateTokens = 1;
     linesTowardToken = 0;
     movesMade = 0;
@@ -2127,27 +2322,87 @@
       for (let c = 0; c < GRID; c++) {
         const cr = cellRect(r, c);
         const isHot = hotRows.has(r) || hotCols.has(c);
+        const kSock = kintsugiSockets.get(r * GRID + c);
 
         roundRectPath(bctx, cr.x, cr.y, cr.size, cr.size, sockRadius);
         bctx.fillStyle = isHot ? '#E8DEC6' : '#DBD2C3';
         bctx.fill();
 
+        // Carved clay/travertine inner bevel: soft top-inner shadow + warm bottom catchlight
         bctx.save();
         roundRectPath(bctx, cr.x, cr.y, cr.size, cr.size, sockRadius);
         bctx.clip();
-        bctx.strokeStyle = 'rgba(72, 58, 43, 0.15)';
-        bctx.lineWidth = 1.5;
+
+        const topDepth = Math.max(5, cr.size * 0.20);
+        const topBevel = bctx.createLinearGradient(0, cr.y, 0, cr.y + topDepth);
+        topBevel.addColorStop(0, 'rgba(62, 48, 34, 0.14)');
+        topBevel.addColorStop(1, 'rgba(62, 48, 34, 0)');
+        bctx.fillStyle = topBevel;
+        bctx.fillRect(cr.x, cr.y, cr.size, topDepth);
+
+        const botDepth = Math.max(4, cr.size * 0.16);
+        const botCatch = bctx.createLinearGradient(0, cr.y + cr.size - botDepth, 0, cr.y + cr.size);
+        botCatch.addColorStop(0, 'rgba(255, 251, 243, 0)');
+        botCatch.addColorStop(1, 'rgba(255, 251, 243, 0.22)');
+        bctx.fillStyle = botCatch;
+        bctx.fillRect(cr.x, cr.y + cr.size - botDepth, cr.size, botDepth);
+
+        bctx.strokeStyle = 'rgba(64, 50, 36, 0.18)';
+        bctx.lineWidth = 1.4;
         bctx.beginPath();
-        bctx.moveTo(cr.x, cr.y + 0.8);
-        bctx.lineTo(cr.x + cr.size, cr.y + 0.8);
+        bctx.moveTo(cr.x, cr.y + 0.7);
+        bctx.lineTo(cr.x + cr.size, cr.y + 0.7);
         bctx.stroke();
 
-        bctx.strokeStyle = 'rgba(255, 252, 245, 0.52)';
+        bctx.strokeStyle = 'rgba(72, 58, 43, 0.08)';
+        bctx.lineWidth = 1;
+        bctx.beginPath();
+        bctx.moveTo(cr.x + 0.6, cr.y);
+        bctx.lineTo(cr.x + 0.6, cr.y + cr.size);
+        bctx.stroke();
+
+        bctx.strokeStyle = 'rgba(255, 252, 245, 0.64)';
+        bctx.lineWidth = 1.3;
         bctx.beginPath();
         bctx.moveTo(cr.x, cr.y + cr.size - 0.6);
         bctx.lineTo(cr.x + cr.size, cr.y + cr.size - 0.6);
         bctx.stroke();
+
+        // Armed Kintsugi socket: inlaid warm-gold hairline rim + subtle corner fracture accent
+        if (kSock) {
+          const shimmer = 0.5 + 0.5 * Math.sin(now * 0.0032 + kSock.seed);
+          const goldFillA = isHot ? (0.24 + pulse * 0.18) : (0.09 + shimmer * 0.05);
+          bctx.fillStyle = 'rgba(222, 174, 72, ' + goldFillA.toFixed(3) + ')';
+          bctx.fillRect(cr.x, cr.y, cr.size, cr.size);
+
+          // Delicate corner gold fracture accents
+          const cs = cr.size;
+          bctx.strokeStyle = isHot ? 'rgba(245, 210, 123, 0.92)' : ('rgba(207, 160, 66, ' + (0.58 + shimmer * 0.26).toFixed(3) + ')');
+          bctx.lineWidth = isHot ? 1.5 : 1.15;
+          bctx.lineCap = 'round';
+          bctx.lineJoin = 'round';
+          bctx.beginPath();
+          bctx.moveTo(cr.x + cs * 0.72, cr.y + 1.5);
+          bctx.lineTo(cr.x + cs * 0.80, cr.y + cs * 0.17);
+          bctx.lineTo(cr.x + cs - 1.5, cr.y + cs * 0.26);
+          bctx.moveTo(cr.x + 1.5, cr.y + cs * 0.74);
+          bctx.lineTo(cr.x + cs * 0.18, cr.y + cs * 0.83);
+          bctx.lineTo(cr.x + cs * 0.27, cr.y + cs - 1.5);
+          bctx.stroke();
+        }
         bctx.restore();
+
+        if (kSock) {
+          const shimmer = 0.5 + 0.5 * Math.sin(now * 0.0032 + kSock.seed);
+          bctx.save();
+          roundRectPath(bctx, cr.x + 0.9, cr.y + 0.9, cr.size - 1.8, cr.size - 1.8, Math.max(3, sockRadius - 0.6));
+          bctx.strokeStyle = isHot
+            ? ('rgba(245, 210, 123, ' + (0.78 + pulse * 0.22).toFixed(3) + ')')
+            : ('rgba(207, 160, 66, ' + (0.64 + shimmer * 0.26).toFixed(3) + ')');
+          bctx.lineWidth = isHot ? 2.1 : 1.45;
+          bctx.stroke();
+          bctx.restore();
+        }
       }
     }
 
@@ -2237,34 +2492,72 @@
         lh = boardPx - padPx * 2 + 2;
       }
       roundRectPath(bctx, lx, ly, lw, lh, sockRadius + 1);
-      if (w.level === 'pure') {
-        bctx.fillStyle = 'rgba(236, 196, 104, ' + (a * 0.72).toFixed(3) + ')';
+      if (w.kintsugi || w.level === 'pure') {
+        const kAlpha = Math.sin(Math.min(1, t) * Math.PI);
+        const washA = (w.kintsugiPayoff ? 0.52 : 0.36) * kAlpha;
+        bctx.fillStyle = 'rgba(236, 196, 104, ' + washA.toFixed(3) + ')';
         bctx.fill();
-        // Kintsugi: warm gold seams tracing the cleared line.
+
+        // Organic molten-gold Kintsugi vein tracing the cleared seam
         bctx.save();
         roundRectPath(bctx, lx, ly, lw, lh, sockRadius + 1);
         bctx.clip();
-        bctx.strokeStyle = 'rgba(184, 132, 42, ' + Math.min(0.9, a + 0.15).toFixed(3) + ')';
-        bctx.lineWidth = 1.6;
-        bctx.beginPath();
+        let vs = (((w.seed || 7) * 2654435761) >>> 0) || 31;
+        const vNext = () => { vs = (vs * 1664525 + 1013904223) >>> 0; return vs / 4294967296; };
+        const segs = 12;
+        const pts = [];
         if (w.type === 'row') {
-          const mid = ly + lh * 0.52;
-          bctx.moveTo(lx, mid);
-          for (let k = 1; k <= 8; k++) {
-            const px = lx + (lw * k) / 8;
-            const py = mid + ((k % 2) ? -1 : 1) * lh * 0.16;
-            bctx.lineTo(px, py);
+          const mid = ly + lh * 0.5;
+          for (let k = 0; k <= segs; k++) {
+            const frac = k / segs;
+            const jag = (k === 0 || k === segs) ? 0 : (vNext() - 0.5) * lh * 0.42;
+            pts.push([lx + lw * frac, mid + jag]);
           }
         } else {
-          const mid = lx + lw * 0.52;
-          bctx.moveTo(mid, ly);
-          for (let k = 1; k <= 8; k++) {
-            const py = ly + (lh * k) / 8;
-            const px = mid + ((k % 2) ? -1 : 1) * lw * 0.16;
-            bctx.lineTo(px, py);
+          const mid = lx + lw * 0.5;
+          for (let k = 0; k <= segs; k++) {
+            const frac = k / segs;
+            const jag = (k === 0 || k === segs) ? 0 : (vNext() - 0.5) * lw * 0.42;
+            pts.push([mid + jag, ly + lh * frac]);
           }
         }
+        const traceVein = () => {
+          bctx.beginPath();
+          bctx.moveTo(pts[0][0], pts[0][1]);
+          for (let k = 1; k < pts.length; k++) bctx.lineTo(pts[k][0], pts[k][1]);
+        };
+        bctx.lineCap = 'round';
+        bctx.lineJoin = 'round';
+        // Soft molten halo
+        traceVein();
+        bctx.strokeStyle = 'rgba(245, 210, 123, ' + Math.min(0.85, kAlpha * 0.72).toFixed(3) + ')';
+        bctx.lineWidth = w.kintsugiPayoff ? 6.5 : 4.8;
         bctx.stroke();
+        // Rich gold seam
+        traceVein();
+        bctx.strokeStyle = 'rgba(216, 161, 54, ' + Math.min(0.98, kAlpha * 1.05).toFixed(3) + ')';
+        bctx.lineWidth = w.kintsugiPayoff ? 2.8 : 2.2;
+        bctx.stroke();
+        // Bright molten core
+        traceVein();
+        bctx.strokeStyle = 'rgba(255, 245, 206, ' + Math.min(0.95, kAlpha * 0.92).toFixed(3) + ')';
+        bctx.lineWidth = 1.05;
+        bctx.stroke();
+        // Subtle branching ceramic gold capillaries
+        bctx.strokeStyle = 'rgba(216, 161, 54, ' + Math.min(0.75, kAlpha * 0.7).toFixed(3) + ')';
+        bctx.lineWidth = 1.1;
+        for (const bi of [3, 7, 9]) {
+          const [bx, by] = pts[bi];
+          const dir = (bi % 2 === 0 ? 1 : -1);
+          bctx.beginPath();
+          bctx.moveTo(bx, by);
+          if (w.type === 'row') {
+            bctx.lineTo(bx + lw * 0.045, by + dir * lh * 0.24);
+          } else {
+            bctx.lineTo(bx + dir * lw * 0.24, by + lh * 0.045);
+          }
+          bctx.stroke();
+        }
         bctx.restore();
       } else if (w.level === 'harmony') {
         const g = GLAZES[w.glaze] || GLAZES[0];
@@ -2317,10 +2610,31 @@
           if (p > 0.7) scale = 1 + (1 - p) * 0.08;
         }
         const isHot = hotRows.has(r) || hotCols.has(c);
+        const kSock = kintsugiSockets.get(r * GRID + c);
         drawCeramicTile(bctx, cr.x, cr.y, cr.size, cell.glaze, cell.id, {
           scale,
-          glow: isHot ? (0.28 + pulse * 0.24) : 0
+          glow: isHot ? (kSock ? (0.42 + pulse * 0.32) : (0.28 + pulse * 0.24)) : 0
         });
+        if (kSock) {
+          const shimmer = 0.5 + 0.5 * Math.sin(now * 0.0032 + kSock.seed);
+          const rr = Math.max(4.5, cr.size * 0.19);
+          bctx.save();
+          roundRectPath(bctx, cr.x + 0.6, cr.y + 0.6, cr.size - 1.2, cr.size - 1.2, rr);
+          bctx.strokeStyle = isHot
+            ? ('rgba(245, 210, 123, ' + (0.85 + pulse * 0.15).toFixed(3) + ')')
+            : ('rgba(222, 174, 72, ' + (0.68 + shimmer * 0.24).toFixed(3) + ')');
+          bctx.lineWidth = isHot ? 2.4 : 1.7;
+          bctx.stroke();
+          // Tiny gold corner glint so armed Kintsugi cell stays unmistakable under any glaze
+          bctx.strokeStyle = 'rgba(255, 244, 202, ' + (isHot ? 0.92 : (0.52 + shimmer * 0.28)).toFixed(3) + ')';
+          bctx.lineWidth = 1.15;
+          bctx.lineCap = 'round';
+          bctx.beginPath();
+          bctx.moveTo(cr.x + cr.size * 0.72, cr.y + 1.6);
+          bctx.lineTo(cr.x + cr.size - 1.8, cr.y + cr.size * 0.26);
+          bctx.stroke();
+          bctx.restore();
+        }
       }
     }
 
@@ -2407,10 +2721,13 @@
       bctx.fillText(f.text, f.x, y);
 
       if (f.sub) {
-        const special = f.kind === 'harmony' || f.kind === 'pure';
+        const special = f.kind === 'harmony' || f.kind === 'pure' || f.kind === 'kintsugi' || f.kind === 'kintsugi2x';
         bctx.font = (special ? '700 11px ' : '700 10.5px ') + getComputedStyle(document.body).fontFamily;
         if (special) {
-          const label = f.kind === 'pure' ? 'PURE GLAZE' : 'HARMONY';
+          const label = f.kind === 'kintsugi2x' ? '2× KINTSUGI'
+            : f.kind === 'kintsugi' ? 'KINTSUGI'
+            : f.kind === 'pure' ? 'PURE GLAZE'
+            : 'HARMONY';
           const rest = f.sub.startsWith(label) ? f.sub.slice(label.length) : '';
           bctx.font = '700 22px ' + getComputedStyle(document.body).fontFamily;
           const scoreW = bctx.measureText(f.text).width;
@@ -2423,7 +2740,7 @@
           bctx.lineWidth = 4;
           bctx.strokeStyle = 'rgba(244, 239, 230, 0.94)';
           bctx.strokeText(label, lx, y + 1);
-          bctx.fillStyle = f.kind === 'pure' ? '#8A6414' : '#7A4A32';
+          bctx.fillStyle = (f.kind === 'pure' || f.kind === 'kintsugi' || f.kind === 'kintsugi2x') ? '#8A6414' : '#7A4A32';
           bctx.fillText(label, lx, y + 1);
           bctx.letterSpacing = '0px';
           if (rest.replace(/^[ ·]+/, '')) {
@@ -2453,6 +2770,8 @@
       linesCleared,
       streak,
       bestStreak,
+      kintsugiCount,
+      kintsugiSockets: Array.from(kintsugiSockets.values()).map(s => ({ r: s.r, c: s.c })),
       rotateTokens,
       linesTowardToken,
       isGameOver,
@@ -2505,9 +2824,17 @@
     },
     getLastClear: () => lastClear,
     getFloaters: () => floaters.map(f => ({ text: f.text, sub: f.sub, kind: f.kind })),
+    setBoardColForTest: (colIdx, skipRows, glaze) => {
+      const g0 = glaze || 0;
+      for (let r = 0; r < GRID; r++) {
+        if (skipRows.includes(r)) board[r][colIdx] = null;
+        else board[r][colIdx] = { glaze: (g0 + r) % GLAZES.length, id: nextTileId++, placedAt: performance.now() - 500 };
+      }
+    },
     setBoardCellForTest: (r, c, glaze) => {
       board[r][c] = glaze === null ? null : { glaze, id: nextTileId++, placedAt: performance.now() - 500 };
     },
+    checkGameOverForTest: () => checkGameOver(),
     newGame: () => newGame()
   };
 
