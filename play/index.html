@@ -672,6 +672,32 @@
     box-shadow: inset 0 0 0 1.5px rgba(200, 90, 58, 0.55);
   }
 
+  .tray-slot.kb-focus {
+    background: var(--slot-selected-bg);
+    box-shadow:
+      inset 0 0 0 2px var(--terracotta),
+      0 0 0 3px rgba(200, 90, 58, 0.20);
+  }
+
+  .tray-slot.last-hope::before {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 18%;
+    bottom: 18%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(200, 90, 58, 0.30) 0%, rgba(200, 90, 58, 0.12) 48%, rgba(200, 90, 58, 0) 72%);
+    animation: lastHopeBreath 3.2s ease-in-out infinite;
+  }
+  .tray-slot.last-hope canvas { position: relative; z-index: 1; }
+
+  @keyframes lastHopeBreath {
+    0%, 100% { opacity: 0.42; transform: scale(0.94); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+
   .tray-slot.dragging {
     opacity: 0.18;
     transform: scale(0.92);
@@ -1228,6 +1254,36 @@
   .studio-zen-card-btn.visible {
     display: inline-flex;
   }
+  .studio-archive-link {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 42px;
+    padding: 0 10px 0 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 10px;
+    transition: color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .studio-archive-link:hover,
+  .studio-archive-link:focus-visible {
+    color: var(--terracotta);
+  }
+  .studio-archive-link:focus-visible {
+    outline: 2px solid rgba(200, 90, 58, 0.6);
+    outline-offset: 1px;
+  }
+  .app.is-leaving {
+    transition: opacity 180ms ease-in;
+    opacity: 0 !important;
+  }
+
   .studio-footer-row .studio-done-btn {
     flex: 1 1 auto;
   }
@@ -1632,6 +1688,9 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .app { animation: none !important; opacity: 1 !important; }
+    .app.is-leaving { transition: none; }
+    .tray-slot.last-hope::before { animation: none; opacity: 0.7; transform: none; }
+    .tray-slot canvas.wheel-turning { animation: none; }
   }
 </style>
 </head>
@@ -1883,6 +1942,7 @@
     </div>
 
     <div class="studio-footer-row">
+      <a class="studio-archive-link" id="studio-archive-link" href="../" aria-label="Back to the KILN Archive">&#8592; Archive</a>
       <button class="secondary-btn studio-zen-card-btn" id="studio-zen-card-btn" type="button">Save Card</button>
       <button class="primary-btn studio-done-btn" id="studio-done-btn" type="button">Done</button>
     </div>
@@ -1977,6 +2037,7 @@
       floaterMain: '#9B3D22',
       floaterGold: '#8F6112',
       floaterHarmony: '#7A4A32',
+      floaterSaved: '#2F6B52',
       floaterHalo: 'rgba(244, 239, 230, 0.96)',
       cardBg: '#F4EFE6',
       cardBgEdge: '#EBE3D5',
@@ -2010,6 +2071,7 @@
       floaterMain: '#9A3F25',
       floaterGold: '#855E14',
       floaterHarmony: '#3D6750',
+      floaterSaved: '#2C6A50',
       floaterHalo: 'rgba(236, 241, 235, 0.96)',
       cardBg: '#ECF1EB',
       cardBgEdge: '#E0E8DF',
@@ -2043,6 +2105,7 @@
       floaterMain: '#F09474',
       floaterGold: '#F0C76E',
       floaterHarmony: '#E8C58E',
+      floaterSaved: '#8FD3AE',
       floaterHalo: 'rgba(26, 22, 18, 0.94)',
       cardBg: '#2A2521',
       cardBgEdge: '#211D19',
@@ -2076,6 +2139,7 @@
       floaterMain: '#F29A7A',
       floaterGold: '#F4CE74',
       floaterHarmony: '#EBD09B',
+      floaterSaved: '#93D8B2',
       floaterHalo: 'rgba(14, 13, 12, 0.95)',
       cardBg: '#181716',
       cardBgEdge: '#111010',
@@ -2717,6 +2781,31 @@
       }
     }
 
+    function kilnSaved() {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.03;
+      // Warm resolving ceramic chord (A3 -> D4/F#4/A4), gently settling
+      const partials = [
+        [220.00, 0.040, 0.00, 1.5],
+        [293.66, 0.046, 0.09, 1.7],
+        [369.99, 0.036, 0.17, 1.6],
+        [440.00, 0.034, 0.25, 1.8],
+        [587.33, 0.016, 0.33, 1.4]
+      ];
+      for (const [freq, amp, delay, dur] of partials) {
+        const t = now + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(amp, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0003, t + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + dur + 0.04);
+      }
+    }
+
     function zenBreath() {
       const c = ensure(); if (!c) return;
       const now = c.currentTime + 0.03;
@@ -2742,7 +2831,7 @@
     return {
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick
+      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick
     };
   })();
 
@@ -2776,6 +2865,10 @@
   let rotateTokens = 1;
   let linesTowardToken = 0;
   let movesMade = 0;
+  let traysDealt = 0;
+  let kilnSavedCount = 0;
+  const reducedMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const prefersReducedMotion = () => !!(reducedMotionMQ && reducedMotionMQ.matches);
   let isGameOver = false;
   let nextTileId = 1;
 
@@ -3325,7 +3418,19 @@
     return normalizeCells(pool[0].cells);
   }
 
+  function isBulkyShape(cells) {
+    const b = shapeBounds(cells);
+    return cells.length === 5 || (b.rows === 3 && b.cols === 3 && cells.length === 9);
+  }
+
+  function countOccupied() {
+    let n = 0;
+    for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (board[r][c]) n++;
+    return n;
+  }
+
   function refillTray() {
+    traysDealt++;
     const allowTier3 = movesMade >= 5;
     const usedGlazes = [];
     for (let i = 0; i < 3; i++) {
@@ -3343,6 +3448,24 @@
       if (fitting.length > 0) {
         const chosen = fitting[Math.floor(runRng() * fitting.length)];
         tray[0].cells = normalizeCells(chosen.cells);
+      }
+    }
+
+    // Early-turn bag fairness: first 4 trays of a run never carry 2+ ultra-bulky pieces.
+    // Deterministic: consumes the same run RNG stream (seeded per date in Daily Kiln).
+    if (traysDealt <= 4) {
+      let bulkyIdx = tray.map((p, i) => (p && isBulkyShape(p.cells) ? i : -1)).filter(i => i >= 0);
+      let guard = 0;
+      while (bulkyIdx.length >= 2 && guard++ < 12) {
+        const i = bulkyIdx[bulkyIdx.length - 1];
+        let cells = pickWeightedShape(allowTier3);
+        let tries = 0;
+        while (isBulkyShape(cells) && tries++ < 12) cells = pickWeightedShape(allowTier3);
+        if (isBulkyShape(cells)) {
+          cells = normalizeCells(SHAPES[5].cells);
+        }
+        tray[i].cells = cells;
+        bulkyIdx = tray.map((p, j) => (p && isBulkyShape(p.cells) ? j : -1)).filter(j => j >= 0);
       }
     }
     selectedSlot = -1;
@@ -3529,6 +3652,7 @@
 
     slotEl.classList.toggle('empty', !piece);
     slotEl.classList.toggle('selected', selectedSlot === slotIdx && !!piece);
+    slotEl.classList.toggle('kb-focus', kbMode && selectedSlot === slotIdx && !!piece);
     slotEl.classList.toggle('dragging', !!drag && drag.slot === slotIdx && drag.moved);
 
     if (!piece) {
@@ -3576,6 +3700,15 @@
       const ty = 2 + r * (tile + gap);
       drawCeramicTile(ctx, tx, ty, tile, piece.glaze, piece.id + r * 7 + c * 13);
     }
+  }
+
+  // Diegetic last-piece cue: tight board + exactly one playable tray piece
+  function updateLastHopeCue() {
+    const eligibleMode = gameMode === 'classic' || gameMode === 'daily';
+    const remaining = tray.map((p, i) => (p ? i : -1)).filter(i => i >= 0);
+    const playable = remaining.filter(i => canPlaceAnywhere(tray[i].cells));
+    const on = eligibleMode && !isGameOver && countOccupied() >= 42 && remaining.length >= 2 && playable.length === 1;
+    slotEls.forEach((el, i) => el.classList.toggle('last-hope', on && i === playable[0]));
   }
 
   function renderAllTraySlots() {
@@ -3722,7 +3855,8 @@
     const cx = rect.x + rect.size / 2;
     const cy = rect.y + rect.size / 2;
 
-    for (let i = 0; i < 4; i++) {
+    const rm = prefersReducedMotion();
+    for (let i = 0; i < (rm ? 2 : 4); i++) {
       const ang = (Math.PI * 2 * i) / 4 + (Math.random() - 0.5) * 0.9;
       const spd = 1.4 + Math.random() * 2.6;
       particles.push({
@@ -3740,7 +3874,7 @@
       });
     }
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (rm ? 1 : 3); i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 0.8 + Math.random() * 2.1;
       particles.push({
@@ -3870,6 +4004,8 @@
     }
 
     const totalLines = fullRows.length + fullCols.length;
+    // Occupancy right after placement, before any line clears resolve
+    const occAfterPlace = countOccupied();
     if (totalLines > 0) {
       streak++;
       if (streak > bestStreak) bestStreak = streak;
@@ -4092,12 +4228,32 @@
 
       const floaterKind = isKintsugiPayoff ? 'kintsugi2x' : isMultiKintsugi ? 'kintsugi' : anyPure ? 'pure' : anyHarmony ? 'harmony' : '';
       const floaterColor = (isKintsugiPayoff || isMultiKintsugi) ? activeTheme.floaterGold : activeTheme.floaterMain;
+      // Clutch relief: danger-level board (>= 48/64) cleared back below 38/64
+      const occAfterClear = countOccupied();
+      const isKilnSaved = (gameMode === 'classic' || gameMode === 'daily') && occAfterPlace >= 48 && occAfterClear < 38;
+      if (isKilnSaved) {
+        score += 150;
+        kilnSavedCount++;
+        lastClear.kilnSaved = true;
+        lastClear.kilnSavedBonus = 150;
+        Sound.kilnSaved();
+        haptic([10, 40, 18]);
+      }
+
       if (isCleanKiln) {
         const clearY = Math.abs(originY - boardPx * 0.44) < 52 ? Math.min(boardPx - 44, boardPx * 0.64) : (originY - 8);
         addFloater(originX, clearY, '+' + (placePts + clearPts), subParts.join(' · '), floaterColor, floaterKind);
         addFloater(boardPx / 2, boardPx * 0.40, '+500', 'CLEAN KILN', activeTheme.floaterGold, 'cleanKiln');
+        if (isKilnSaved) addFloater(boardPx / 2, boardPx * 0.40 + 64, '+150', 'KILN SAVED', activeTheme.floaterSaved || activeTheme.floaterMain, 'saved');
       } else {
         addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), floaterColor, floaterKind);
+        if (isKilnSaved) {
+          // Stack beneath the score delta + its sub-lines (same halo treatment)
+          const parts = subParts.filter(Boolean);
+          const subLines = parts.length === 0 ? 0 : (parts.length > 1 && parts.join(' · ').length > 15 ? 2 : 1);
+          const savedY = Math.min(boardPx - 60, originY - 8 + 44 + subLines * 15);
+          addFloater(originX, savedY, '+150', 'KILN SAVED', activeTheme.floaterSaved || activeTheme.floaterMain, 'saved');
+        }
       }
     } else {
       streak = 0;
@@ -4131,6 +4287,7 @@
       renderAllTraySlots();
       updateRotateUI();
     }
+    updateLastHopeCue();
 
     updateHUD();
     checkGameOver();
@@ -4422,6 +4579,8 @@
     rotateTokens = 1;
     linesTowardToken = 0;
     movesMade = 0;
+    traysDealt = 0;
+    kilnSavedCount = 0;
     isGameOver = false;
     selectedSlot = -1;
     drag = null;
@@ -4435,6 +4594,7 @@
     modalEl.classList.remove('open');
 
     refillTray();
+    updateLastHopeCue();
     updateHUD();
     updateFirstMoveHint();
   }
@@ -5264,7 +5424,7 @@
     if (drag && drag.moved) {
       const step = dt / 16.67;
       drag.vx *= Math.pow(0.82, step);
-      const targetTilt = drag.snap ? 0 : Math.max(-4, Math.min(4, drag.vx * 3.8));
+      const targetTilt = (drag.snap || prefersReducedMotion()) ? 0 : Math.max(-4, Math.min(4, drag.vx * 3.8));
       const stiff = drag.snap ? 0.38 : 0.18;
       const damp = drag.snap ? 0.60 : 0.74;
       drag.tiltVel = (drag.tiltVel + (targetTilt - drag.tilt) * stiff) * damp;
@@ -5650,6 +5810,34 @@
           invalid: isInvalid,
           alpha: isInvalid ? 0.35 : (willClear ? 0.62 : 0.48)
         });
+        if (kbMode) {
+          const rr = Math.max(4.5, cr.size * 0.19);
+          bctx.save();
+          roundRectPath(bctx, cr.x + 1, cr.y + 1, cr.size - 2, cr.size - 2, rr);
+          bctx.strokeStyle = isInvalid ? 'rgba(160, 70, 50, 0.55)' : 'rgba(200, 90, 58, 0.95)';
+          bctx.lineWidth = 2;
+          bctx.stroke();
+          bctx.restore();
+        }
+      }
+      if (kbMode) {
+        // Crisp terracotta corner brackets framing the keyboard target
+        const b = shapeBounds(piece.cells);
+        const tl = cellRect(r0, c0);
+        const br = cellRect(r0 + b.rows - 1, c0 + b.cols - 1);
+        const x0 = tl.x - 3, y0 = tl.y - 3, x1 = br.x + br.size + 3, y1 = br.y + br.size + 3;
+        const L = Math.max(7, tl.size * 0.26);
+        bctx.save();
+        bctx.strokeStyle = isInvalid ? 'rgba(160, 70, 50, 0.7)' : '#C85A3A';
+        bctx.lineWidth = 2.2;
+        bctx.lineCap = 'round';
+        bctx.beginPath();
+        bctx.moveTo(x0, y0 + L); bctx.lineTo(x0, y0); bctx.lineTo(x0 + L, y0);
+        bctx.moveTo(x1 - L, y0); bctx.lineTo(x1, y0); bctx.lineTo(x1, y0 + L);
+        bctx.moveTo(x1, y1 - L); bctx.lineTo(x1, y1); bctx.lineTo(x1 - L, y1);
+        bctx.moveTo(x0 + L, y1); bctx.lineTo(x0, y1); bctx.lineTo(x0, y1 - L);
+        bctx.stroke();
+        bctx.restore();
       }
     }
 
@@ -5748,7 +5936,7 @@
       bctx.fillText(f.text, f.x, y);
 
       if (f.sub) {
-        const subColor = (f.kind === 'harmony') ? activeTheme.floaterHarmony : activeTheme.floaterGold;
+        const subColor = (f.kind === 'saved') ? f.color : (f.kind === 'harmony') ? activeTheme.floaterHarmony : activeTheme.floaterGold;
         const parts = f.sub.split(' · ').filter(Boolean);
         const primaryLine = parts.length > 1 && f.sub.length > 15 ? parts[0] : f.sub;
         const secondaryLine = parts.length > 1 && f.sub.length > 15 ? parts.slice(1).join(' · ') : '';
@@ -5929,15 +6117,50 @@
     openKilnLab: () => openKilnLab(),
     closeKilnLab: () => closeKilnLab(),
     exitLabAndReset: () => exitLabAndReset(),
-    newGame: () => newGame()
+    newGame: () => newGame(),
+    getTrayForTest: () => tray.map(p => p ? { cells: p.cells.map(c => c.slice()), glaze: p.glaze, bulky: isBulkyShape(p.cells) } : null),
+    setTrayForTest: (list) => {
+      for (let i = 0; i < 3; i++) {
+        const it = list[i];
+        tray[i] = it ? { cells: normalizeCells(it.cells), glaze: it.glaze || 0, id: nextTileId++ } : null;
+      }
+      selectedSlot = -1;
+      renderAllTraySlots();
+      updateLastHopeCue();
+    },
+    getOccupied: () => countOccupied(),
+    getKilnSavedCount: () => kilnSavedCount,
+    getTraysDealt: () => traysDealt,
+    getLastHopeSlots: () => slotEls.map((el, i) => el.classList.contains('last-hope') ? i : -1).filter(i => i >= 0),
+    isKbMode: () => kbMode,
+    placeForTest: (slotIdx, r, c) => placePiece(slotIdx, r, c)
   };
 
   applyTheme(activeThemeId, false);
   layout();
   newGame();
+  const archiveLinkEl = document.getElementById('studio-archive-link');
+  let archiveNavigating = false;
+  if (archiveLinkEl) {
+    archiveLinkEl.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (prefersReducedMotion()) return;
+      e.preventDefault();
+      if (archiveNavigating) return;
+      archiveNavigating = true;
+      const appEl = document.querySelector('.app');
+      if (appEl) appEl.classList.add('is-leaving');
+      window.setTimeout(() => { window.location.href = archiveLinkEl.getAttribute('href'); }, 180);
+    });
+  }
+
   window.addEventListener('pageshow', () => {
+    archiveNavigating = false;
     const appEl = document.querySelector('.app');
-    if (appEl) appEl.style.opacity = '1';
+    if (appEl) {
+      appEl.classList.remove('is-leaving');
+      appEl.style.opacity = '1';
+    }
   });
 
   requestAnimationFrame(drawFrame);

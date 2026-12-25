@@ -465,6 +465,28 @@
     line-height: 1.55;
   }
 
+  /* ---- Returning-player archive record ---- */
+  .meta-record[hidden] { display: none; }
+  .meta-record {
+    padding-left: 26px;
+    border-left: 1px solid var(--hairline);
+  }
+  .meta-record .meta-k { color: var(--terracotta); }
+  .meta-record .meta-v { white-space: nowrap; }
+  @media (min-width: 961px) {
+    .hero-meta.has-record { gap: 18px 16px; }
+    .hero-meta.has-record .meta-record { padding-left: 16px; }
+  }
+
+  .glaze-load-hint {
+    margin-top: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
   /* ---- 5-Glaze Specimen Strip ---- */
   .glaze-grid {
     display: grid;
@@ -473,6 +495,12 @@
   }
 
   .glaze-card {
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
     background: var(--cream);
     border: 1px solid var(--hairline);
     border-radius: 12px;
@@ -481,6 +509,44 @@
     flex-direction: column;
     gap: 12px;
     box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9);
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .glaze-card:hover {
+    border-color: rgba(200, 90, 58, 0.38);
+  }
+
+  .glaze-card:active {
+    transform: translateY(1px);
+  }
+
+  .glaze-card:focus-visible {
+    outline: 2px solid rgba(200, 90, 58, 0.7);
+    outline-offset: 3px;
+  }
+
+  .glaze-card.is-loaded {
+    border-color: var(--terracotta);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 253, 248, 0.9),
+      0 0 0 1px var(--terracotta),
+      0 10px 22px -16px rgba(200, 90, 58, 0.55);
+  }
+
+  .glaze-card.is-flash {
+    animation: glazeFlash 0.62s ease-out;
+  }
+
+  @keyframes glazeFlash {
+    0% { box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9), 0 0 0 3px rgba(200, 90, 58, 0.42); }
+    100% { box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9), 0 0 0 1px var(--terracotta), 0 10px 22px -16px rgba(200, 90, 58, 0.55); }
+  }
+
+  .glaze-card.is-loaded .glaze-temp::after {
+    content: " \00B7  LOADED";
+    color: var(--terracotta);
+    letter-spacing: 0.1em;
   }
 
   .glaze-swatch-well {
@@ -706,6 +772,7 @@
     }
     .specimen-head {
       margin-bottom: 8px;
+      padding: 0 8px;
     }
     .specimen-well {
       max-width: 318px;
@@ -713,6 +780,7 @@
     }
     .specimen-foot {
       margin-top: 8px;
+      padding: 0 8px;
     }
     .section {
       padding: 40px 0;
@@ -723,10 +791,29 @@
     }
   }
 
+  @media (max-width: 600px) {
+    /* Returning players only: keep the record line visible on phones */
+    .hero-meta.has-record {
+      display: flex;
+      padding-top: 14px;
+    }
+    .hero-meta.has-record .meta-item:not(.meta-record) { display: none; }
+    .hero-meta.has-record .meta-record {
+      padding-left: 0;
+      border-left: 0;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .page-shell { transition: none; }
     .cta-pill { transition: none; }
+    .glaze-card { transition: none; }
+    .glaze-card:active { transform: none; }
+    .glaze-card.is-flash { animation: none; }
   }
 </style>
 </head>
@@ -756,7 +843,7 @@
           <a class="nav-link" href="#craft">Craft</a>
           <a class="nav-link" href="#notes">Notes</a>
         </div>
-        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=8">Open Studio &#8594;</a>
+        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=9">Open Studio &#8594;</a>
       </nav>
     </div>
   </header>
@@ -765,13 +852,13 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="edition-tag">Edition 08 &middot; Interactive Archive</div>
+          <div class="edition-tag">Edition 09 &middot; Interactive Archive</div>
           <h1 class="hero-title">Clay, heat, and quiet geometry.</h1>
           <p class="hero-desc">
             A tactile stoneware tessellation study fired in five mineral glazes. Arrange hand-cut clay forms into a carved 8&times;8 bed, clear balanced lines, and fuse intersections with molten gold kintsugi.
           </p>
           <div class="hero-actions">
-            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=8">Open Studio &#8594;</a>
+            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=9">Open Studio &#8594;</a>
             <a class="secondary-link" href="#glazes">Explore Glazes</a>
           </div>
           <div class="hero-meta" aria-label="Archive specifications">
@@ -786,6 +873,10 @@
             <div class="meta-item">
               <span class="meta-k">Modes</span>
               <span class="meta-v">Classic &middot; Daily &middot; Zen</span>
+            </div>
+            <div class="meta-item meta-record" id="archive-record" hidden>
+              <span class="meta-k">Your Record</span>
+              <span class="meta-v" id="archive-record-v"></span>
             </div>
           </div>
         </div>
@@ -815,6 +906,7 @@
         <div class="section-head">
           <div>
             <div class="section-kicker">01 &middot; Glaze Archive</div>
+            <div class="glaze-load-hint" id="glaze-load-hint">Click any glaze to load it into Plate I</div>
             <h2 class="section-title">Five mineral firings.</h2>
           </div>
           <p class="section-note">
@@ -823,50 +915,50 @@
         </div>
 
         <div class="glaze-grid" id="glaze-grid">
-          <article class="glaze-card">
+          <button class="glaze-card" type="button" data-glaze="0" aria-pressed="false" aria-label="Terracotta glaze. Load into Plate I.">
             <div class="glaze-swatch-well"><canvas class="glaze-swatch-canvas" data-glaze="0" aria-label="Terracotta ceramic glaze swatch"></canvas></div>
             <div class="glaze-head">
               <h3 class="glaze-name">Terracotta</h3>
               <span class="glaze-temp">1,180&deg;C</span>
             </div>
             <p class="glaze-desc">Iron-rich Kyoto red clay fired in warm oxidation, finished with fine cream silica flecks.</p>
-          </article>
+          </button>
 
-          <article class="glaze-card">
+          <button class="glaze-card" type="button" data-glaze="1" aria-pressed="false" aria-label="Celadon Sage glaze. Load into Plate I.">
             <div class="glaze-swatch-well"><canvas class="glaze-swatch-canvas" data-glaze="1" aria-label="Celadon Sage ceramic glaze swatch"></canvas></div>
             <div class="glaze-head">
               <h3 class="glaze-name">Celadon Sage</h3>
               <span class="glaze-temp">1,240&deg;C</span>
             </div>
             <p class="glaze-desc">Translucent jade-ash slip fired in calm reduction, pooling softly along carved tile shoulders.</p>
-          </article>
+          </button>
 
-          <article class="glaze-card">
+          <button class="glaze-card" type="button" data-glaze="2" aria-pressed="false" aria-label="Cobalt Indigo glaze. Load into Plate I.">
             <div class="glaze-swatch-well"><canvas class="glaze-swatch-canvas" data-glaze="2" aria-label="Cobalt Indigo ceramic glaze swatch"></canvas></div>
             <div class="glaze-head">
               <h3 class="glaze-name">Cobalt Indigo</h3>
               <span class="glaze-temp">1,260&deg;C</span>
             </div>
             <p class="glaze-desc">Deep gosu mineral oxide vitrified at high heat with quiet iron spotting beneath a satin gloss.</p>
-          </article>
+          </button>
 
-          <article class="glaze-card">
+          <button class="glaze-card" type="button" data-glaze="3" aria-pressed="false" aria-label="Ochre Mustard glaze. Load into Plate I.">
             <div class="glaze-swatch-well"><canvas class="glaze-swatch-canvas" data-glaze="3" aria-label="Ochre Mustard ceramic glaze swatch"></canvas></div>
             <div class="glaze-head">
               <h3 class="glaze-name">Ochre Mustard</h3>
               <span class="glaze-temp">1,210&deg;C</span>
             </div>
             <p class="glaze-desc">Warm yellow-earth slip yielding a luminous honey-amber face over toasted raw stoneware.</p>
-          </article>
+          </button>
 
-          <article class="glaze-card">
+          <button class="glaze-card" type="button" data-glaze="4" aria-pressed="false" aria-label="Plum Iron glaze. Load into Plate I.">
             <div class="glaze-swatch-well"><canvas class="glaze-swatch-canvas" data-glaze="4" aria-label="Plum Iron ceramic glaze swatch"></canvas></div>
             <div class="glaze-head">
               <h3 class="glaze-name">Plum Iron</h3>
               <span class="glaze-temp">1,280&deg;C</span>
             </div>
             <p class="glaze-desc">Iron-saturated tenmoku glaze fired at peak stoneware temperature for dark aubergine depth.</p>
-          </article>
+          </button>
         </div>
       </div>
     </section>
@@ -913,7 +1005,7 @@
         <span>&middot;</span>
         <span>Edition 08</span>
       </div>
-      <a class="footer-cta js-studio-link" href="play/?v=8">Open the Studio &#8594;</a>
+      <a class="footer-cta js-studio-link" href="play/?v=9">Open the Studio &#8594;</a>
     </div>
   </footer>
 </div>
@@ -1111,6 +1203,7 @@
   ];
 
   let nextTileId = 100;
+  let pinnedGlaze = -1; // -1 = no glaze loaded; sockets cycle as before
   const board = Array.from({ length: GRID }, (_, r) =>
     Array.from({ length: GRID }, (_, c) => {
       const g = INITIAL_LAYOUT[r][c];
@@ -1358,13 +1451,17 @@
     const now = performance.now();
     const cur = board[r][c];
     if (!cur) {
-      const glaze = (interactions + r + c) % GLAZES.length;
+      const glaze = pinnedGlaze >= 0 ? pinnedGlaze : (interactions + r + c) % GLAZES.length;
       board[r][c] = { glaze, id: ++nextTileId, bornAt: now };
       if (goldSocket && goldSocket.r === r && goldSocket.c === c) {
         veins.push({ type: 'row', idx: r, start: now, duration: 1050 });
         veins.push({ type: 'col', idx: c, start: now, duration: 1050 });
         goldSocket = null;
       }
+    } else if (pinnedGlaze >= 0) {
+      // Loaded brush: stamp the chosen glaze; tapping a tile already in that glaze lifts it
+      if (cur.glaze === pinnedGlaze) board[r][c] = null;
+      else board[r][c] = { glaze: pinnedGlaze, id: ++nextTileId, bornAt: now };
     } else if (cur.glaze < GLAZES.length - 1) {
       board[r][c] = { glaze: cur.glaze + 1, id: ++nextTileId, bornAt: now };
     } else {
@@ -1387,7 +1484,128 @@
     }
   });
 
-  // ---- Silky Linen Fade Handoff to /play/?v=8 ----
+
+  // ---- Interactive 5-Glaze Specimen Cards: load a glaze brush into Plate I ----
+  const glazeCards = Array.from(document.querySelectorAll('.glaze-card'));
+  const specimenHintEl = document.querySelector('.specimen-hint');
+  const specimenHintDefault = specimenHintEl ? specimenHintEl.textContent : '';
+  let coverAudioCtx = null;
+
+  function playGlazeClack(glazeIdx) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!coverAudioCtx) coverAudioCtx = new AC();
+      const c = coverAudioCtx;
+      if (c.state === 'suspended') c.resume().catch(() => {});
+      const now = c.currentTime + 0.005;
+      // Dry stoneware clack: short filtered noise transient
+      const len = Math.floor(c.sampleRate * 0.05);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1500 + glazeIdx * 160;
+      bp.Q.value = 1.4;
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.16, now);
+      ng.gain.exponentialRampToValueAtTime(0.0005, now + 0.05);
+      src.connect(bp); bp.connect(ng); ng.connect(c.destination);
+      src.start(now); src.stop(now + 0.06);
+      // Soft ceramic chime, pitched per glaze (Kyoto pentatonic)
+      const scale = [587.33, 659.25, 783.99, 880.0, 987.77];
+      const f = scale[glazeIdx % scale.length];
+      [[f, 0.05, 0.9], [f * 2.01, 0.014, 0.55]].forEach(([freq, amp, dur]) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0003, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.03);
+      });
+    } catch (_) {}
+  }
+
+  function setPinnedGlaze(idx) {
+    // Tapping the loaded card again unloads it (back to cycling)
+    pinnedGlaze = (pinnedGlaze === idx) ? -1 : idx;
+    glazeCards.forEach((card, i) => {
+      const on = i === pinnedGlaze;
+      card.classList.toggle('is-loaded', on);
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (specimenHintEl) {
+      specimenHintEl.textContent = pinnedGlaze >= 0 ? GLAZES[pinnedGlaze].name + ' loaded' : specimenHintDefault;
+    }
+  }
+
+  glazeCards.forEach((card, i) => {
+    card.addEventListener('click', () => {
+      const idx = Number(card.dataset.glaze || i);
+      playGlazeClack(idx);
+      setPinnedGlaze(idx);
+      if (!prefersReducedMotion()) {
+        card.classList.remove('is-flash');
+        void card.offsetWidth;
+        card.classList.add('is-flash');
+        window.setTimeout(() => card.classList.remove('is-flash'), 660);
+      }
+    });
+  });
+
+  // ---- Returning-Player Archive Ledger Line (reads KILN's own same-origin storage) ----
+  function readArchiveRecord() {
+    const num = (k) => {
+      try { return Math.max(0, parseInt(localStorage.getItem(k) || '0', 10) || 0); } catch (_) { return 0; }
+    };
+    let best = Math.max(num('kiln_best_v1'), num('kiln_zen_best_v1'));
+    let seals = 0;
+    try {
+      const daily = JSON.parse(localStorage.getItem('kiln_daily_v1') || '{}');
+      if (daily && typeof daily === 'object') {
+        for (const k of Object.keys(daily)) {
+          const v = daily[k];
+          const b = v && typeof v === 'object' ? parseInt(v.best || '0', 10) : parseInt(v || '0', 10);
+          if (b > best) best = b;
+        }
+      }
+    } catch (_) {}
+    try {
+      const career = JSON.parse(localStorage.getItem('kiln_career_v1') || 'null');
+      if (career && typeof career === 'object') {
+        const b = parseInt(career.bestAny || '0', 10) || 0;
+        if (b > best) best = b;
+        if (Array.isArray(career.seals)) seals = new Set(career.seals).size;
+      }
+    } catch (_) {}
+    return { best: Math.max(0, best), seals: Math.min(6, Math.max(0, seals)) };
+  }
+
+  function renderArchiveRecord() {
+    const wrap = document.getElementById('archive-record');
+    const val = document.getElementById('archive-record-v');
+    const meta = document.querySelector('.hero-meta');
+    if (!wrap || !val) return;
+    const rec = readArchiveRecord();
+    if (rec.best > 0 || rec.seals >= 1) {
+      val.textContent = rec.best.toLocaleString('en-US') + ' \u00B7 ' + rec.seals + '/6 SEALS';
+      wrap.hidden = false;
+      if (meta) meta.classList.add('has-record');
+    } else {
+      wrap.hidden = true;
+      if (meta) meta.classList.remove('has-record');
+    }
+  }
+  renderArchiveRecord();
+  window.addEventListener('pageshow', renderArchiveRecord);
+
+  // ---- Silky Linen Fade Handoff to /play/?v=9 ----
   const pageShell = document.getElementById('page-shell');
   let navigating = false;
 
@@ -1425,7 +1643,9 @@
   window.__KILN_COVER__ = {
     getTileCount: () => tileCount(),
     getInteractions: () => interactions,
-    getCell: (r, c) => (board[r] && board[r][c]) ? { glaze: board[r][c].glaze } : null
+    getCell: (r, c) => (board[r] && board[r][c]) ? { glaze: board[r][c].glaze } : null,
+    getPinnedGlaze: () => pinnedGlaze,
+    getArchiveRecord: () => readArchiveRecord()
   };
 
   // Boot
