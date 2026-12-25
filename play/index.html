@@ -1509,6 +1509,36 @@
   .studio-sec-row .studio-sec-label {
     margin: 0;
   }
+  .seals-row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .daily-streak-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 2px 8px 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--modal-card-sub);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .daily-streak-pill b {
+    font-size: 10.5px;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .daily-streak-pill.lit {
+    border-color: rgba(200, 90, 58, 0.36);
+    color: var(--terracotta);
+  }
   .seals-count-tag {
     font-size: 9.5px;
     font-weight: 700;
@@ -2064,7 +2094,10 @@
 
       <div class="studio-sec-row">
         <div class="studio-sec-label">Pottery Seals</div>
-        <span class="seals-count-tag" id="seals-count-tag">0 / 6</span>
+        <div class="seals-row-meta">
+          <span class="daily-streak-pill" id="ledger-daily-streak" title="Consecutive days with a Daily Kiln score">Daily Streak <b>0</b></span>
+          <span class="seals-count-tag" id="seals-count-tag">0 / 6</span>
+        </div>
       </div>
       <div class="seals-grid" id="seals-grid"></div>
     </div>
@@ -2139,6 +2172,7 @@
   const STORAGE_THEME = 'kiln_theme_v1';
   const STORAGE_MODE = 'kiln_mode_v1';
   const STORAGE_DAILY = 'kiln_daily_v1';
+  const STORAGE_DAILY_STREAK = 'kiln_daily_streak_v1';
   const STORAGE_CAREER = 'kiln_career_v1';
   const TOUCH_LIFT_Y = -68;
 
@@ -2451,6 +2485,7 @@
   const ledgerStreakEl = document.getElementById('ledger-streak');
   const ledgerKintsugiEl = document.getElementById('ledger-kintsugi');
   const ledgerCleanEl = document.getElementById('ledger-clean');
+  const ledgerDailyStreakEl = document.getElementById('ledger-daily-streak');
   const sealsCountTagEl = document.getElementById('seals-count-tag');
   const sealsGridEl = document.getElementById('seals-grid');
   const labModalEl = document.getElementById('lab-modal');
@@ -3252,6 +3287,7 @@
         }
       }
     } catch (_) {}
+    loadDailyStreak();
     reconcileSeals(true);
     const todayBest = getDailyBest(todayKey);
     career.bestAny = Math.max(career.bestAny, classicBest, todayBest, zenBest);
@@ -3277,6 +3313,52 @@
 
   function saveDailyRecords() {
     try { localStorage.setItem(STORAGE_DAILY, JSON.stringify(dailyRecords)); } catch (_) {}
+  }
+
+  // Round 11: Daily Kiln streak — consecutive calendar dates with a Daily Kiln score > 0
+  let dailyStreakState = { days: [], current: 0, best: 0, last: '' };
+  function shiftDateKey(key, delta) {
+    const [y, m, d] = String(key).split('-').map(Number);
+    return getLocalDateKey(new Date(y, m - 1, d + delta));
+  }
+  function dailyPlayedOn(key) {
+    return dailyStreakState.days.includes(key) || getDailyBest(key) > 0;
+  }
+  function loadDailyStreak() {
+    try {
+      const raw = localStorage.getItem(STORAGE_DAILY_STREAK);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          dailyStreakState.days = Array.isArray(p.days) ? p.days.filter(k => typeof k === 'string') : [];
+          dailyStreakState.best = Math.max(0, parseInt(p.best || '0', 10) || 0);
+        }
+      }
+    } catch (_) {}
+    for (const k of Object.keys(dailyRecords)) {
+      if (getDailyBest(k) > 0 && !dailyStreakState.days.includes(k)) dailyStreakState.days.push(k);
+    }
+    dailyStreakState.days.sort();
+  }
+  function computeDailyStreak() {
+    let anchor = dailyPlayedOn(todayKey) ? todayKey : shiftDateKey(todayKey, -1);
+    let n = 0;
+    while (dailyPlayedOn(anchor)) { n++; anchor = shiftDateKey(anchor, -1); }
+    return n;
+  }
+  function recordDailyPlay() {
+    if (isUnranked || gameMode !== 'daily' || score <= 0) return;
+    if (!dailyStreakState.days.includes(todayKey)) dailyStreakState.days.push(todayKey);
+    dailyStreakState.days.sort();
+    const cur = computeDailyStreak();
+    dailyStreakState.current = cur;
+    dailyStreakState.last = todayKey;
+    dailyStreakState.best = Math.max(dailyStreakState.best, cur);
+    try { localStorage.setItem(STORAGE_DAILY_STREAK, JSON.stringify(dailyStreakState)); } catch (_) {}
+  }
+  function getDailyStreak() {
+    const cur = computeDailyStreak();
+    return { current: cur, best: Math.max(dailyStreakState.best, cur), playedToday: dailyPlayedOn(todayKey) };
   }
 
   function saveCareer() {
@@ -3411,6 +3493,12 @@
     ledgerStreakEl.textContent = career.bestStreak > 0 ? (career.bestStreak + '×') : '0';
     ledgerKintsugiEl.textContent = String(career.kintsugiTotal);
     ledgerCleanEl.textContent = String(career.cleanKilnsTotal);
+    if (ledgerDailyStreakEl) {
+      const ds = getDailyStreak();
+      ledgerDailyStreakEl.innerHTML = 'Daily Streak <b>' + ds.current + (ds.current === 1 ? ' day' : ' days') + '</b>';
+      ledgerDailyStreakEl.classList.toggle('lit', ds.current > 0);
+      ledgerDailyStreakEl.setAttribute('aria-label', 'Daily Streak ' + ds.current + (ds.current === 1 ? ' day' : ' days'));
+    }
     sealsCountTagEl.textContent = career.seals.length + ' / ' + HANKO_SEALS.length;
     sealsGridEl.innerHTML = HANKO_SEALS.map((seal) => {
       const earned = career.seals.includes(seal.id);
@@ -3515,7 +3603,7 @@
     modeClassicBtn.classList.toggle('active', gameMode === 'classic');
     modeDailyBtn.classList.toggle('active', gameMode === 'daily');
     modeZenBtn.classList.toggle('active', gameMode === 'zen');
-    studioZenCardBtn.classList.toggle('visible', gameMode === 'zen');
+    studioZenCardBtn.classList.toggle('visible', gameMode === 'zen' || gameMode === 'daily');
 
     const lockSvg = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     paletteGridEl.innerHTML = THEME_ORDER.map((id) => {
@@ -4224,6 +4312,55 @@
     }
   }
 
+  // Round 11: whisper-subtle diagonal warm specular sweep across a freshly placed glazed face (240ms)
+  function drawPlacedSheen(ctx, x, y, size, age) {
+    const t = age / 240;
+    if (t < 0 || t >= 1) return;
+    const r = Math.max(4.5, size * 0.19);
+    const faceH = size - Math.max(2.5, size * 0.095);
+    const ease = 1 - Math.pow(1 - t, 2);
+    const a = Math.sin(t * Math.PI) * 0.30;
+    const bandW = size * 0.30;
+    const travel = -size * 0.9 + ease * size * 2.6;
+    ctx.save();
+    roundRectPath(ctx, x + 1, y + 1, size - 2, faceH - 2, Math.max(3, r - 1));
+    ctx.clip();
+    ctx.translate(x + travel, y);
+    ctx.transform(1, 0, -0.55, 1, 0, 0);
+    const g = ctx.createLinearGradient(-bandW, 0, bandW, 0);
+    g.addColorStop(0, 'rgba(255, 244, 222, 0)');
+    g.addColorStop(0.5, 'rgba(255, 246, 226, ' + a.toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255, 244, 222, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-bandW, -size, bandW * 2, size * 3);
+    ctx.restore();
+  }
+
+  // Round 11: 5-7 delicate gold-leaf motes drifting upward from a newly forged Kintsugi socket (~550ms)
+  function spawnGoldLeafMotes(r, c) {
+    if (prefersReducedMotion()) return;
+    const rect = cellRect(r, c);
+    const cx = rect.x + rect.size / 2;
+    const cy = rect.y + rect.size / 2;
+    const n = 5 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        x: cx + (Math.random() - 0.5) * rect.size * 0.55,
+        y: cy + (Math.random() - 0.5) * rect.size * 0.35,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -(0.55 + Math.random() * 0.45),
+        size: 2.4 + Math.random() * 1.8,
+        color: i % 3 === 0 ? '#FFF3C4' : (i % 3 === 1 ? '#F1CB6E' : '#D9A43C'),
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.06,
+        life: 0,
+        maxLife: 500 + Math.random() * 100,
+        kind: 'leaf',
+        sway: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
   function spawnCleanKilnBurst() {
     const cx = boardPx / 2;
     const cy = boardPx / 2;
@@ -4297,6 +4434,7 @@
 
     const placePts = piece.cells.length * 10;
     score += placePts;
+    recordDailyPlay();
     Sound.place();
 
     const fullRows = [];
@@ -4458,7 +4596,7 @@
       }
 
       for (const ks of consumedKintsugi) spawnKintsugiBurst(ks.r, ks.c, true);
-      for (const ks of createdKintsugi) spawnKintsugiBurst(ks.r, ks.c, false);
+      for (const ks of createdKintsugi) { spawnKintsugiBurst(ks.r, ks.c, false); spawnGoldLeafMotes(ks.r, ks.c); }
 
       Sound.clear(totalLines, streak);
       if (isKintsugiPayoff || isMultiKintsugi) {
@@ -4793,7 +4931,14 @@
     finalKintsugiEl.textContent = String(kintsugiCount);
     modalStatsEl.classList.toggle('has-kintsugi', kintsugiCount >= 1);
     newBestTagEl.classList.toggle('visible', !isUnranked && score > 0 && score >= bestScore);
-    if (isZenCardPreview) {
+    if (isZenCardPreview && gameMode === 'daily') {
+      gameoverEyebrowTextEl.textContent = 'DAILY KILN · ' + todayLabel + ' · STUDIO PRINT';
+      document.getElementById('gameover-title').textContent = 'DAILY FIRING';
+      playAgainBtn.textContent = 'Keep Firing';
+      const pm = getMedalForScore(score);
+      gameoverMedalWrapEl.innerHTML = pm ? renderMedalSealHTML(pm, false) : '<span class="gameover-medal-hint">Earthenware Seal at 500</span>';
+      gameoverMedalWrapEl.classList.add('visible');
+    } else if (isZenCardPreview) {
       gameoverEyebrowTextEl.textContent = isUnranked ? 'ZEN KILN · UNRANKED' : 'ZEN KILN · STUDIO PRINT';
       document.getElementById('gameover-title').textContent = 'ZEN FIRING';
       playAgainBtn.textContent = 'Keep Firing';
@@ -5110,62 +5255,73 @@
     flashButtonLabel(shareTextBtn, shareTextLabelEl, 'Copied!', 'Share');
   }
 
-  function drawCardMedalSeal(ctx, cx, cy, medal, theme) {
+  function drawCardMedalSeal(ctx, rightX, cy, medal, theme) {
+    // Round 11: crisp geometric Kyoto craft seal stamp, square hanko with double rim, right-aligned to rightX
     const colors = {
-      earthenware: { bg: 'rgba(200, 90, 58, 0.15)', border: 'rgba(200, 90, 58, 0.44)', fg: theme.cardAccent },
-      stoneware:   { bg: 'rgba(92, 138, 114, 0.16)', border: 'rgba(92, 138, 114, 0.46)', fg: theme.isDark ? '#8BC0A4' : '#4D7D64' },
-      porcelain:   { bg: 'rgba(59, 95, 138, 0.16)', border: 'rgba(59, 95, 138, 0.46)', fg: theme.isDark ? '#8EB4DF' : '#365C8A' },
-      master:      { bg: 'rgba(212, 154, 53, 0.20)', border: 'rgba(212, 154, 53, 0.52)', fg: theme.cardGold }
+      earthenware: { ink: theme.isDark ? '#E08A6A' : '#B4502F' },
+      stoneware:   { ink: theme.isDark ? '#8BC0A4' : '#4D7D64' },
+      porcelain:   { ink: theme.isDark ? '#8EB4DF' : '#365C8A' },
+      master:      { ink: theme.isDark ? '#E8BE62' : '#A8781F' }
     };
-    const st = colors[medal.id] || colors.earthenware;
+    const ink = (colors[medal.id] || colors.earthenware).ink;
     const font = getComputedStyle(document.body).fontFamily;
     ctx.save();
-    ctx.font = '700 18px ' + font;
-    ctx.letterSpacing = '0.16em';
+    ctx.font = '700 17px ' + font;
+    ctx.letterSpacing = '0.18em';
     const textW = ctx.measureText(medal.name).width;
-    const pillW = Math.ceil(textW + 64);
-    const pillH = 42;
-    const px = cx - pillW;
-    const py = cy - pillH / 2;
+    const emblem = 22;
+    const padX = 14;
+    const stampW = Math.ceil(textW + emblem + 12 + padX * 2);
+    const stampH = 44;
+    const px = rightX - stampW;
+    const py = cy - stampH / 2;
 
-    roundRectPath(ctx, px, py, pillW, pillH, 21);
-    ctx.fillStyle = st.bg;
+    ctx.translate(px + stampW / 2, cy);
+    ctx.rotate(-0.018);
+    ctx.translate(-(px + stampW / 2), -cy);
+
+    roundRectPath(ctx, px, py, stampW, stampH, 5);
+    ctx.fillStyle = theme.isDark ? 'rgba(255, 248, 236, 0.03)' : 'rgba(255, 253, 248, 0.55)';
     ctx.fill();
-    ctx.strokeStyle = st.border;
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
+    roundRectPath(ctx, px + 4.5, py + 4.5, stampW - 9, stampH - 9, 2.5);
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.7;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
 
-    // Minimal geometric pottery seal emblem
-    const ix = px + 24;
+    const ix = px + padX + emblem / 2;
     const iy = cy;
-    ctx.strokeStyle = st.fg;
-    ctx.fillStyle = st.fg;
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(ix, iy, 9.5, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.lineJoin = 'round';
     if (medal.id === 'master') {
+      ctx.strokeRect(ix - 9, iy - 9, 18, 18);
       ctx.beginPath();
-      ctx.moveTo(ix, iy - 5.5);
-      ctx.lineTo(ix + 5.5, iy);
-      ctx.lineTo(ix, iy + 5.5);
-      ctx.lineTo(ix - 5.5, iy);
+      ctx.moveTo(ix, iy - 5.5); ctx.lineTo(ix + 5.5, iy); ctx.lineTo(ix, iy + 5.5); ctx.lineTo(ix - 5.5, iy);
       ctx.closePath();
       ctx.fill();
     } else if (medal.id === 'porcelain') {
-      ctx.beginPath();
-      ctx.arc(ix, iy, 4.5, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeRect(ix - 9, iy - 9, 18, 18);
+      ctx.strokeRect(ix - 4, iy - 4, 8, 8);
+    } else if (medal.id === 'stoneware') {
+      ctx.strokeRect(ix - 9, iy - 9, 18, 18);
+      ctx.fillRect(ix - 3.5, iy - 3.5, 7, 7);
     } else {
+      ctx.strokeRect(ix - 9, iy - 9, 18, 18);
       ctx.beginPath();
-      ctx.arc(ix, iy, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(ix - 5, iy + 4); ctx.lineTo(ix, iy - 5); ctx.lineTo(ix + 5, iy + 4);
+      ctx.closePath();
+      ctx.stroke();
     }
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = st.fg;
-    ctx.fillText(medal.name, px + 44, cy + 1);
+    ctx.fillStyle = ink;
+    ctx.fillText(medal.name, px + padX + emblem + 12, cy + 1);
     ctx.letterSpacing = '0px';
     ctx.restore();
   }
@@ -5474,6 +5630,23 @@
     ctx.letterSpacing = '0px';
     ctx.restore();
 
+    // Round 11: Daily Kiln footer metadata — date + earned Kyoto Craft Medal tier
+    if (gameMode === 'daily' && !isUnranked) {
+      const fm = getMedalForScore(score);
+      const ds = getDailyStreak();
+      let foot = 'DAILY KILN · ' + todayLabel + (fm ? (' · ' + fm.name + ' SEAL') : '');
+      if (ds.current >= 2) foot += ' · ' + ds.current + '-DAY STREAK';
+      ctx.save();
+      ctx.font = '700 14px ' + font;
+      ctx.letterSpacing = '0.18em';
+      ctx.fillStyle = fm ? t.cardAccent : t.cardMuted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(foot, W / 2, 1200);
+      ctx.letterSpacing = '0px';
+      ctx.restore();
+    }
+
     return c;
   }
 
@@ -5509,7 +5682,7 @@
   window.__renderKilnCardDataUrl = () => renderKilnCardCanvas().toDataURL('image/png');
 
   playAgainBtn.addEventListener('click', () => {
-    if (!isGameOver && gameMode === 'zen') {
+    if (!isGameOver && (gameMode === 'zen' || gameMode === 'daily')) {
       modalEl.classList.remove('open');
     } else {
       newGame();
@@ -6085,6 +6258,9 @@
           scale,
           glow: isHot ? (kSock ? (0.42 + pulse * 0.32) : (0.28 + pulse * 0.24)) : 0
         });
+        if (!prefersReducedMotion() && age >= 0 && age < 240) {
+          drawPlacedSheen(bctx, cr.x, cr.y, cr.size, age);
+        }
         if (kSock) {
           const shimmer = 0.5 + 0.5 * Math.sin(now * (Math.PI * 2 / 4000) + kSock.seed);
           const rr = Math.max(4.5, cr.size * 0.19);
@@ -6180,7 +6356,12 @@
       const step = dt / 16.67;
       p.x += p.vx * step;
       p.y += p.vy * step;
-      p.vy += (p.kind === 'shard' ? 0.14 : 0.04) * step;
+      if (p.kind === 'leaf') {
+        p.vy += -0.006 * step;
+        p.x += Math.sin(p.life * 0.009 + p.sway) * 0.22 * step;
+      } else {
+        p.vy += (p.kind === 'shard' ? 0.14 : 0.04) * step;
+      }
       p.vx *= Math.pow(0.97, step);
       p.rot += p.vrot * step;
 
@@ -6191,6 +6372,16 @@
       bctx.fillStyle = p.color;
       if (p.kind === 'shard') {
         roundRectPath(bctx, -p.size / 2, -p.size / 2, p.size, p.size * 0.75, 1.5);
+        bctx.fill();
+      } else if (p.kind === 'leaf') {
+        bctx.globalAlpha = t < 0.18 ? (t / 0.18) : Math.pow(1 - (t - 0.18) / 0.82, 1.4);
+        bctx.beginPath();
+        bctx.moveTo(-p.size * 0.55, -p.size * 0.18);
+        bctx.lineTo(-p.size * 0.1, -p.size * 0.5);
+        bctx.lineTo(p.size * 0.6, -p.size * 0.22);
+        bctx.lineTo(p.size * 0.42, p.size * 0.38);
+        bctx.lineTo(-p.size * 0.3, p.size * 0.46);
+        bctx.closePath();
         bctx.fill();
       } else {
         bctx.beginPath();
@@ -6295,6 +6486,8 @@
       classicBest,
       dailyBest: getDailyBest(todayKey),
       dailyMedal: getMedalForScore(getDailyBest(todayKey)),
+      dailyStreak: getDailyStreak(),
+      particleKinds: particles.reduce((a, p) => { a[p.kind] = (a[p.kind] || 0) + 1; return a; }, {}),
       careerBestAny: career.bestAny,
       careerKintsugiTotal: career.kintsugiTotal,
       unlockedThemes: THEME_ORDER.filter(isThemeUnlocked),
