@@ -1529,8 +1529,8 @@
   }
   .daily-streak-pill {
     display: inline-flex;
-    align-items: baseline;
-    gap: 5px;
+    align-items: center;
+    gap: 6px;
     padding: 2px 8px 2px 7px;
     border-radius: 999px;
     border: 1px solid var(--hairline);
@@ -1542,6 +1542,27 @@
     color: var(--muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+  .daily-streak-text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .daily-streak-sep {
+    display: inline-block;
+    width: 1px;
+    height: 9px;
+    background: currentColor;
+    opacity: 0.32;
+    flex-shrink: 0;
+  }
+  .daily-streak-pill .firing-strip { gap: 2.5px; }
+  /* Round 15: keep the streak pill grouped with its 7 sockets and give the seal count clear air. */
+  .seals-row-meta { gap: 0; margin-left: auto; }
+  .seals-row-meta .seals-count-tag { margin-left: 18px; }
+  @media (max-width: 430px) {
+    .seals-row-meta .seals-count-tag { margin-left: 14px; }
   }
   .daily-streak-pill b {
     font-size: 10.5px;
@@ -2200,8 +2221,7 @@
       <div class="studio-sec-row">
         <div class="studio-sec-label">Pottery Seals</div>
         <div class="seals-row-meta">
-          <span class="daily-streak-pill" id="ledger-daily-streak" title="Consecutive days with a Daily Kiln score">Daily Streak <b>0</b></span>
-          <span class="firing-strip" id="ledger-firing-strip" role="img" aria-label="Last 7 days of Daily Kiln"></span>
+          <span class="daily-streak-pill" id="ledger-daily-streak" title="Consecutive days with a Daily Kiln score"><span class="daily-streak-text">Streak <b>0D</b></span><span class="daily-streak-sep" aria-hidden="true"></span><span class="firing-strip" id="ledger-firing-strip" role="img" aria-label="Last 7 days of Daily Kiln"></span></span>
           <span class="seals-count-tag" id="seals-count-tag">0 / 6</span>
         </div>
       </div>
@@ -2782,15 +2802,64 @@
       src.start(now); src.stop(now + 0.028);
     }
 
-    function place() {
-      const c = ensure(); if (!c) return;
+    // ── Round 15: whisper-subtle glaze-specific ceramic timbre ──
+    const GLAZE_TIMBRE = Object.freeze([
+      Object.freeze({ glaze: 0, name: 'Terracotta',    tempC: 1180, pitch: 1.00, filter: 'lowpass',  filterHz: 1500, overtone: 2.00, overtoneGain: 0.010, ring: 0.10, character: 'warm Kyoto red clay' }),
+      Object.freeze({ glaze: 1, name: 'Celadon Sage',  tempC: 1240, pitch: 1.12, filter: 'bandpass', filterHz: 3200, overtone: 3.01, overtoneGain: 0.020, ring: 0.16, character: 'crisp bright jade-porcelain ping' }),
+      Object.freeze({ glaze: 2, name: 'Cobalt Indigo', tempC: 1260, pitch: 1.06, filter: 'bandpass', filterHz: 1900, overtone: 2.41, overtoneGain: 0.016, ring: 0.26, character: 'clear resonant mineral bell' }),
+      Object.freeze({ glaze: 3, name: 'Ochre Mustard', tempC: 1210, pitch: 0.94, filter: 'lowpass',  filterHz: 1050, overtone: 1.50, overtoneGain: 0.009, ring: 0.08, character: 'soft mellow honey-stoneware knock' }),
+      Object.freeze({ glaze: 4, name: 'Plum Iron',     tempC: 1280, pitch: 0.88, filter: 'lowpass',  filterHz: 760,  overtone: 1.33, overtoneGain: 0.014, ring: 0.22, character: 'deep iron-saturated tenmoku stoneware' })
+    ]);
+    const timbreLog = [];
+    function timbreFor(glaze) {
+      const g = Number.isInteger(glaze) && glaze >= 0 && glaze < GLAZE_TIMBRE.length ? glaze : 0;
+      return GLAZE_TIMBRE[g];
+    }
+    function logTimbre(kind, t, played) {
+      timbreLog.push({ kind, glaze: t.glaze, name: t.name, pitch: t.pitch, filter: t.filter, filterHz: t.filterHz, overtone: t.overtone, played: !!played, at: Math.round(performance.now()) });
+      if (timbreLog.length > 40) timbreLog.shift();
+    }
+    // Quiet glaze voice: filtered body partial + its characteristic overtone, kept well under the base foley.
+    function glazeVoice(c, t, now, baseFreq, level, durScale) {
+      const f = c.createBiquadFilter();
+      f.type = t.filter;
+      f.frequency.setValueAtTime(t.filterHz, now);
+      if (t.filter === 'bandpass') f.Q.value = 1.6;
+      f.connect(c.destination);
+      const dur = t.ring * durScale;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(baseFreq * t.pitch, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(level, now + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+      o.connect(g); g.connect(f);
+      o.start(now); o.stop(now + dur + 0.02);
+      const ov = c.createOscillator();
+      const og = c.createGain();
+      ov.type = 'sine';
+      ov.frequency.setValueAtTime(baseFreq * t.pitch * t.overtone, now);
+      og.gain.setValueAtTime(0.0001, now);
+      og.gain.exponentialRampToValueAtTime(level * (t.overtoneGain / 0.02), now + 0.004);
+      og.gain.exponentialRampToValueAtTime(0.0003, now + dur * 0.6);
+      ov.connect(og); og.connect(f);
+      ov.start(now); ov.stop(now + dur * 0.6 + 0.02);
+    }
+
+    function place(glaze) {
+      const t = timbreFor(glaze);
+      const c = ensure();
+      logTimbre('place', t, !!c);
+      if (!c) return;
       const now = c.currentTime;
+      const P = t.pitch;
       // Weighty stoneware clack-thud: filtered noise transient + warm low woody body.
       const src = noise(c);
       const lp = c.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1800, now);
-      lp.frequency.exponentialRampToValueAtTime(420, now + 0.05);
+      lp.frequency.setValueAtTime(1800 * (0.7 + 0.3 * P), now);
+      lp.frequency.exponentialRampToValueAtTime(420 * (0.7 + 0.3 * P), now + 0.05);
       const ng = c.createGain();
       ng.gain.setValueAtTime(0.0001, now);
       ng.gain.exponentialRampToValueAtTime(0.22, now + 0.003);
@@ -2801,8 +2870,8 @@
       const body = c.createOscillator();
       const bg = c.createGain();
       body.type = 'sine';
-      body.frequency.setValueAtTime(148, now);
-      body.frequency.exponentialRampToValueAtTime(72, now + 0.11);
+      body.frequency.setValueAtTime(148 * P, now);
+      body.frequency.exponentialRampToValueAtTime(72 * P, now + 0.11);
       bg.gain.setValueAtTime(0.0001, now);
       bg.gain.linearRampToValueAtTime(0.2, now + 0.006);
       bg.gain.exponentialRampToValueAtTime(0.0007, now + 0.14);
@@ -2812,13 +2881,16 @@
       const wood = c.createOscillator();
       const wg = c.createGain();
       wood.type = 'triangle';
-      wood.frequency.setValueAtTime(246, now);
-      wood.frequency.exponentialRampToValueAtTime(168, now + 0.06);
+      wood.frequency.setValueAtTime(246 * P, now);
+      wood.frequency.exponentialRampToValueAtTime(168 * P, now + 0.06);
       wg.gain.setValueAtTime(0.0001, now);
       wg.gain.linearRampToValueAtTime(0.055, now + 0.004);
       wg.gain.exponentialRampToValueAtTime(0.0005, now + 0.08);
       wood.connect(wg); wg.connect(c.destination);
       wood.start(now); wood.stop(now + 0.085);
+
+      // Glaze nuance on the stoneware bed (muted-safe: only reached when audio is live).
+      glazeVoice(c, t, now + 0.004, 520, 0.026, 1);
     }
 
     function clear(linesCount, streakCount) {
@@ -2851,9 +2923,13 @@
       }
     }
 
-    function harmony(pure) {
-      const c = ensure(); if (!c) return;
+    function harmony(pure, glaze) {
+      const t = timbreFor(glaze);
+      const c = ensure();
+      logTimbre(pure ? 'pure' : 'harmony', t, !!c);
+      if (!c) return;
       const now = c.currentTime + 0.05;
+      const P = t.pitch;
       // Resonant ceramic singing-bowl: slow swell, inharmonic bowl partials, long shimmer.
       const partials = pure
         ? [[392.00, 0.07, 1.7], [784.00, 0.028, 1.5], [1056.0, 0.022, 1.35], [1568.0, 0.012, 1.1], [523.25, 0.04, 1.6]]
@@ -2862,7 +2938,7 @@
         const osc = c.createOscillator();
         const g = c.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.setValueAtTime(freq * P, now);
         // gentle beating shimmer
         osc.detune.setValueAtTime(0, now);
         g.gain.setValueAtTime(0.0001, now);
@@ -2874,13 +2950,15 @@
         const beat = c.createOscillator();
         const bg = c.createGain();
         beat.type = 'sine';
-        beat.frequency.setValueAtTime(freq * 1.004, now);
+        beat.frequency.setValueAtTime(freq * P * 1.004, now);
         bg.gain.setValueAtTime(0.0001, now);
         bg.gain.exponentialRampToValueAtTime(amp * 0.45, now + 0.08);
         bg.gain.exponentialRampToValueAtTime(0.0003, now + dur * 0.9);
         beat.connect(bg); bg.connect(c.destination);
         beat.start(now); beat.stop(now + dur);
       }
+      // Round 15: glaze-specific nuance under the singing bowl.
+      glazeVoice(c, t, now + 0.02, pure ? 784 : 880, pure ? 0.02 : 0.016, 1.6);
     }
 
     function kintsugi(payoff) {
@@ -3221,7 +3299,10 @@
       ensureContext: () => ensure(),
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest, brushSweep, trayDeal
+      pickup, hoverTick, place, clear, harmony,
+      getGlazeTimbre: () => GLAZE_TIMBRE.map(t => Object.assign({}, t)),
+      getTimbreLog: () => timbreLog.map(e => Object.assign({}, e)),
+      previewGlazeTimbre: (kind, glaze) => { if (kind === 'place') place(glaze); else harmony(kind === 'pure', glaze); return timbreLog[timbreLog.length - 1]; }, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest, brushSweep, trayDeal
     };
   })();
 
@@ -3724,9 +3805,13 @@
     ledgerCleanEl.textContent = String(career.cleanKilnsTotal);
     if (ledgerDailyStreakEl) {
       const ds = getDailyStreak();
-      ledgerDailyStreakEl.innerHTML = 'Daily Streak <b>' + ds.current + (ds.current === 1 ? ' day' : ' days') + '</b>';
+      const streakTxt = ds.current + (ds.current === 1 ? ' day' : ' days');
+      const textEl = ledgerDailyStreakEl.querySelector('.daily-streak-text');
+      if (textEl) textEl.innerHTML = 'Streak <b>' + ds.current + 'D</b>';
+      else ledgerDailyStreakEl.innerHTML = 'Streak <b>' + ds.current + 'D</b>';
       ledgerDailyStreakEl.classList.toggle('lit', ds.current > 0);
-      ledgerDailyStreakEl.setAttribute('aria-label', 'Daily Streak ' + ds.current + (ds.current === 1 ? ' day' : ' days'));
+      ledgerDailyStreakEl.setAttribute('aria-label', 'Daily streak: ' + streakTxt);
+      ledgerDailyStreakEl.title = 'Daily streak: ' + streakTxt + ' · consecutive days with a Daily Kiln score';
     }
     if (ledgerFiringStripEl) {
       let html = '';
@@ -4994,7 +5079,7 @@
     const placePts = piece.cells.length * 10;
     score += placePts;
     recordDailyPlay();
-    Sound.place();
+    Sound.place(piece.glaze);
 
     const fullRows = [];
     const fullCols = [];
@@ -5157,6 +5242,14 @@
       for (const ks of consumedKintsugi) spawnKintsugiBurst(ks.r, ks.c, true);
       for (const ks of createdKintsugi) { spawnKintsugiBurst(ks.r, ks.c, false); spawnGoldLeafMotes(ks.r, ks.c); }
 
+      // Round 15: the harmony voice takes the glaze of the strongest harmony/pure line.
+      let harmonyGlaze = piece.glaze;
+      {
+        let bestCount = -1;
+        for (const info of lineInfos) {
+          if (info.level && info.count > bestCount) { bestCount = info.count; harmonyGlaze = info.glaze; }
+        }
+      }
       Sound.clear(totalLines, streak);
       if (isKintsugiPayoff || isMultiKintsugi) {
         haptic([16, 28, 22]);
@@ -5165,8 +5258,9 @@
       }
       if (isKintsugiPayoff) Sound.kintsugi(true);
       else if (isMultiKintsugi) Sound.kintsugi(false);
-      else if (anyPure) Sound.harmony(true);
-      else if (anyHarmony) Sound.harmony(false);
+      else if (anyPure) Sound.harmony(true, harmonyGlaze);
+
+      else if (anyHarmony) Sound.harmony(false, harmonyGlaze);
 
       let earnedToken = false;
       if (totalLines >= 2) {
@@ -7261,6 +7355,9 @@
   }
 
   window.__KILN__ = {
+    getGlazeTimbre: () => Sound.getGlazeTimbre(),
+    getTimbreLog: () => Sound.getTimbreLog(),
+    previewGlazeTimbre: (kind, glaze) => Sound.previewGlazeTimbre(kind, glaze),
     getState: () => ({
       score,
       bestScore,
