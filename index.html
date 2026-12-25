@@ -4217,7 +4217,7 @@
     checkGameOver();
   }
 
-  function triggerZenBreath() {
+  function triggerZenBreath(silentBatch) {
     const now = performance.now();
     const candidates = [];
     for (let r = 0; r < GRID; r++) {
@@ -4299,14 +4299,16 @@
       board[r][c] = null;
     }
 
-    zenBreathCount++;
-    Sound.zenBreath();
-    haptic([12, 24, 16]);
-    addFloater(boardPx / 2, boardPx * 0.44, 'KILN BREATHED', picked.length + (picked.length === 1 ? ' LINE CLEARED' : ' LINES CLEARED'), activeTheme.floaterGold, 'zenBreath');
-    renderAllTraySlots();
-    updateRotateUI();
-    updateHUD();
-    return true;
+    if (!silentBatch) {
+      zenBreathCount++;
+      Sound.zenBreath();
+      haptic([12, 24, 16]);
+      addFloater(boardPx / 2, boardPx * 0.44, 'KILN BREATHED', picked.length + (picked.length === 1 ? ' LINE CLEARED' : ' LINES CLEARED'), activeTheme.floaterGold, 'zenBreath');
+      renderAllTraySlots();
+      updateRotateUI();
+      updateHUD();
+    }
+    return picked.length;
   }
 
   function populateSummaryModal(isZenCardPreview) {
@@ -4360,12 +4362,23 @@
     }
 
     if (gameMode === 'zen') {
+      let totalClearedLines = 0;
       let guard = 0;
       while (guard < 3) {
         guard++;
-        const breathed = triggerZenBreath();
-        if (!breathed) break;
+        const n = triggerZenBreath(true);
+        if (!n) break;
+        totalClearedLines += n;
         if (remaining.some(p => canPlaceAnywhere(p.cells))) break;
+      }
+      if (totalClearedLines > 0) {
+        zenBreathCount++;
+        Sound.zenBreath();
+        haptic([12, 24, 16]);
+        addFloater(boardPx / 2, boardPx * 0.44, 'KILN BREATHED', totalClearedLines + (totalClearedLines === 1 ? ' LINE CLEARED' : ' LINES CLEARED'), activeTheme.floaterGold, 'zenBreath');
+        renderAllTraySlots();
+        updateRotateUI();
+        updateHUD();
       }
       return;
     }
