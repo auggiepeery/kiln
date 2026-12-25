@@ -724,6 +724,18 @@
     animation: wheelTurn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* Round 14: staggered 3-piece tray deal spring (220ms per piece, 0/45/90ms stagger) */
+  .tray-slot canvas.tray-deal {
+    animation: trayDealSpring 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--deal-delay, 0ms);
+  }
+
+  @keyframes trayDealSpring {
+    0% { transform: translateY(7px) scale(0.90); opacity: 0.2; }
+    62% { transform: translateY(-2px) scale(1.02); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
   @keyframes wheelTurn {
     0% { transform: rotate(-90deg) scale(0.90); }
     72% { transform: rotate(5deg) scale(1.03); }
@@ -1930,6 +1942,7 @@
     .app.is-leaving { transition: none; }
     .tray-slot.last-hope::before { animation: none; opacity: 0.7; transform: none; }
     .tray-slot canvas.wheel-turning { animation: none; }
+    .tray-slot canvas.tray-deal { animation: none; opacity: 1; transform: none; }
   }
 </style>
 </head>
@@ -2264,6 +2277,8 @@
   }
   const STORAGE_THEME = 'kiln_theme_v1';
   const STORAGE_MODE = 'kiln_mode_v1';
+  const STORAGE_ACTIVE_RUN = 'kiln_active_run_v1';
+  const STORAGE_LAST_MODE = 'kiln_last_mode_v1';
   const STORAGE_DAILY = 'kiln_daily_v1';
   const STORAGE_DAILY_STREAK = 'kiln_daily_streak_v1';
   const STORAGE_CAREER = 'kiln_career_v1';
@@ -2466,12 +2481,16 @@
 
   function mulberry32(seed) {
     let a = seed >>> 0;
-    return function() {
+    const rng = function() {
       a = (a + 0x6D2B79F5) >>> 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+    // Round 14: expose the generator state so a Daily Kiln run can resume deterministically.
+    rng.getState = () => a >>> 0;
+    rng.setState = (v) => { a = v >>> 0; };
+    return rng;
   }
 
   const GLAZES = [
@@ -3140,6 +3159,37 @@
       osc.start(now); osc.stop(now + 0.28);
     }
 
+    function trayDeal() {
+      const c = ensure(); if (!c) return;
+      const base = c.currentTime + 0.004;
+      // Whisper-soft triple clay tap, staggered 0 / 45 / 90ms
+      [0, 0.045, 0.09].forEach((off, i) => {
+        const now = base + off;
+        const src = noise(c);
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 1.6;
+        bp.frequency.setValueAtTime(640 + i * 60, now);
+        bp.frequency.exponentialRampToValueAtTime(380 + i * 40, now + 0.06);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.026, now + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0003, now + 0.065);
+        src.connect(bp); bp.connect(g); g.connect(c.destination);
+        src.start(now); src.stop(now + 0.08);
+        const osc = c.createOscillator();
+        const og = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(236 + i * 22, now);
+        osc.frequency.exponentialRampToValueAtTime(168 + i * 14, now + 0.055);
+        og.gain.setValueAtTime(0.0001, now);
+        og.gain.exponentialRampToValueAtTime(0.02, now + 0.004);
+        og.gain.exponentialRampToValueAtTime(0.0003, now + 0.065);
+        osc.connect(og); og.connect(c.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      });
+    }
+
     function newBest() {
       const c = ensure(); if (!c) return;
       const now = c.currentTime + 0.01;
@@ -3171,7 +3221,7 @@
       ensureContext: () => ensure(),
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest, brushSweep
+      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest, brushSweep, trayDeal
     };
   })();
 
@@ -3471,6 +3521,10 @@
       if (savedMode === 'daily' || savedMode === 'classic' || savedMode === 'zen') gameMode = savedMode;
     } catch (_) {}
     try {
+      const lastMode = localStorage.getItem(STORAGE_LAST_MODE);
+      if (lastMode === 'daily' || lastMode === 'classic' || lastMode === 'zen') gameMode = lastMode;
+    } catch (_) {}
+    try {
       const savedTheme = localStorage.getItem(STORAGE_THEME);
       if (savedTheme && THEMES[savedTheme] && isThemeUnlocked(savedTheme)) {
         activeThemeId = savedTheme;
@@ -3729,6 +3783,7 @@
 
   function exitLabAndReset() {
     isUnranked = false;
+    clearSavedRun(gameMode);
     closeKilnLab();
     const restoreId = (persistedThemeId && THEMES[persistedThemeId] && isThemeUnlocked(persistedThemeId)) ? persistedThemeId : 'raw-linen';
     applyTheme(restoreId, false);
@@ -3829,14 +3884,257 @@
   function setGameMode(mode) {
     if (mode !== 'classic' && mode !== 'daily' && mode !== 'zen') return;
     if (gameMode === mode) return;
+    // Round 14: suspend the current mode's in-progress run before switching.
+    if (!isUnranked) {
+      if (isGameOver) clearSavedRun(gameMode);
+      else saveActiveRun();
+    }
     gameMode = mode;
-    try { localStorage.setItem(STORAGE_MODE, gameMode); } catch (_) {}
+    rememberLastMode();
     todayKey = getLocalDateKey();
     todayLabel = getLocalDateLabel();
     bestScore = getModeBest(gameMode);
-    newGame();
+    const savedRun = isUnranked ? null : loadSavedRun(gameMode);
+    if (savedRun) restoreSavedRun(savedRun);
+    else newGame();
     renderStudioSheet();
   }
+
+  // ── Round 14: per-mode mid-run auto-save & instant resume ──
+  function rememberLastMode() {
+    try { localStorage.setItem(STORAGE_MODE, gameMode); } catch (_) {}
+    if (isUnranked) return;
+    try { localStorage.setItem(STORAGE_LAST_MODE, gameMode); } catch (_) {}
+  }
+
+  function readRunStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_ACTIVE_RUN);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      const src = (parsed.runs && typeof parsed.runs === 'object' && !Array.isArray(parsed.runs)) ? parsed.runs : parsed;
+      const out = {};
+      for (const m of ['classic', 'daily', 'zen']) {
+        if (src[m] && typeof src[m] === 'object') out[m] = src[m];
+      }
+      return out;
+    } catch (_) { return {}; }
+  }
+
+  function writeRunStore(store) {
+    try {
+      if (!store || Object.keys(store).length === 0) localStorage.removeItem(STORAGE_ACTIVE_RUN);
+      else localStorage.setItem(STORAGE_ACTIVE_RUN, JSON.stringify({ v: 1, runs: store }));
+    } catch (_) {}
+  }
+
+  function isInt(v, lo, hi) { return typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi; }
+  function numOr(v, d) { return (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : d; }
+
+  function validateSavedRun(run, mode) {
+    try {
+      if (!run || typeof run !== 'object' || run.mode !== mode) return null;
+      if (mode === 'daily' && run.dailyDate !== getLocalDateKey()) return null;
+      if (!Array.isArray(run.board) || run.board.length !== GRID) return null;
+      const boardOut = [];
+      for (let r = 0; r < GRID; r++) {
+        const row = run.board[r];
+        if (!Array.isArray(row) || row.length !== GRID) return null;
+        const outRow = [];
+        for (let c = 0; c < GRID; c++) {
+          const v = row[c];
+          if (v === null) outRow.push(null);
+          else if (isInt(v, 0, GLAZES.length - 1)) outRow.push(v);
+          else return null;
+        }
+        boardOut.push(outRow);
+      }
+      if (!Array.isArray(run.tray) || run.tray.length !== 3) return null;
+      const trayOut = [];
+      for (const p of run.tray) {
+        if (p === null || (p && typeof p === 'object' && p.used === true)) { trayOut.push(null); continue; }
+        if (!p || typeof p !== 'object' || !Array.isArray(p.cells) || p.cells.length < 1 || p.cells.length > 25) return null;
+        if (!isInt(p.glaze, 0, GLAZES.length - 1)) return null;
+        const cells = [];
+        for (const cell of p.cells) {
+          if (!Array.isArray(cell) || cell.length !== 2 || !isInt(cell[0], 0, 7) || !isInt(cell[1], 0, 7)) return null;
+          cells.push([cell[0], cell[1]]);
+        }
+        trayOut.push({ cells: normalizeCells(cells), glaze: p.glaze });
+      }
+      if (!trayOut.some(Boolean)) return null;
+      const sockets = [];
+      if (run.kintsugi !== undefined) {
+        if (!Array.isArray(run.kintsugi)) return null;
+        for (const k of run.kintsugi) {
+          if (!k || !isInt(k.r, 0, GRID - 1) || !isInt(k.c, 0, GRID - 1)) return null;
+          sockets.push({ r: k.r, c: k.c });
+        }
+      }
+      if (typeof run.score !== 'number' || !Number.isFinite(run.score) || run.score < 0) return null;
+      return {
+        mode,
+        board: boardOut,
+        tray: trayOut,
+        kintsugi: sockets,
+        score: run.score,
+        lines: numOr(run.lines, 0),
+        streak: numOr(run.streak, 0),
+        bestStreak: numOr(run.bestStreak, 0),
+        kintsugiCount: numOr(run.kintsugiCount, 0),
+        rotateTokens: isInt(run.rotateTokens, 0, MAX_TOKENS) ? run.rotateTokens : 1,
+        linesTowardToken: isInt(run.linesTowardToken, 0, LINES_PER_TOKEN) ? run.linesTowardToken : 0,
+        movesMade: numOr(run.movesMade, 0),
+        traysDealt: numOr(run.traysDealt, 1),
+        kilnSavedCount: numOr(run.kilnSavedCount, 0),
+        zenBreathCount: numOr(run.zenBreathCount, 0),
+        runStartBest: numOr(run.runStartBest, 0),
+        newBestFired: run.newBestFired === true,
+        dailyDate: typeof run.dailyDate === 'string' ? run.dailyDate : null,
+        rngState: (typeof run.rngState === 'number' && Number.isFinite(run.rngState)) ? (run.rngState >>> 0) : null
+      };
+    } catch (_) { return null; }
+  }
+
+  function loadSavedRun(mode) {
+    const store = readRunStore();
+    if (!store[mode]) return null;
+    const valid = validateSavedRun(store[mode], mode);
+    if (!valid) {
+      // Corrupt, outdated, or yesterday's unfinished Daily run: discard cleanly.
+      delete store[mode];
+      writeRunStore(store);
+      return null;
+    }
+    return valid;
+  }
+
+  function clearSavedRun(mode) {
+    if (isUnranked) return;
+    try {
+      const store = readRunStore();
+      if (store[mode] !== undefined) {
+        delete store[mode];
+        writeRunStore(store);
+      }
+    } catch (_) {}
+  }
+
+  function snapshotRun() {
+    return {
+      v: 1,
+      mode: gameMode,
+      board: board.map(row => row.map(c => c ? c.glaze : null)),
+      tray: tray.map(p => p ? { cells: p.cells.map(cc => [cc[0], cc[1]]), glaze: p.glaze, used: false } : { used: true }),
+      kintsugi: Array.from(kintsugiSockets.values()).map(s => ({ r: s.r, c: s.c })),
+      score,
+      lines: linesCleared,
+      streak,
+      bestStreak,
+      kintsugiCount,
+      rotateTokens,
+      linesTowardToken,
+      movesMade,
+      traysDealt,
+      kilnSavedCount,
+      zenBreathCount,
+      runStartBest,
+      newBestFired: newBestMomentFired,
+      dailyDate: gameMode === 'daily' ? todayKey : null,
+      rngState: (runRng && typeof runRng.getState === 'function') ? runRng.getState() : null,
+      savedAt: Date.now()
+    };
+  }
+
+  function saveActiveRun() {
+    if (isUnranked) return;
+    if (isGameOver || isCooling || boardSweep) return;
+    if (gameMode !== 'classic' && gameMode !== 'daily' && gameMode !== 'zen') return;
+    try {
+      if (!board || board.length !== GRID) return;
+      const store = readRunStore();
+      store[gameMode] = snapshotRun();
+      writeRunStore(store);
+      rememberLastMode();
+    } catch (_) {}
+  }
+
+  function restoreSavedRun(saved) {
+    cancelBoardSweep();
+    cancelKilnCooling();
+    if (drag) { drag = null; dragCanvas.style.display = 'none'; }
+    todayKey = getLocalDateKey();
+    todayLabel = getLocalDateLabel();
+    bestScore = getModeBest(gameMode);
+    runStartBest = saved.runStartBest;
+    newBestMomentFired = saved.newBestFired;
+    scoreEl.classList.remove('porcelain-shimmer');
+    kbMode = false;
+    zenBreathCount = saved.zenBreathCount;
+    if (gameMode === 'daily') {
+      runRng = mulberry32(hashDateSeed(todayKey));
+      if (saved.rngState !== null && typeof runRng.setState === 'function') runRng.setState(saved.rngState);
+    } else {
+      runRng = Math.random;
+    }
+    const now = performance.now();
+    board = saved.board.map((row, r) => row.map((g, c) => g === null ? null : { glaze: g, id: nextTileId++, placedAt: now - 2000 }));
+    tray = saved.tray.map(p => p ? { cells: p.cells.map(cc => [cc[0], cc[1]]), glaze: p.glaze, id: nextTileId++ } : null);
+    score = saved.score;
+    displayScore = saved.score;
+    scoreEl.textContent = String(saved.score);
+    linesCleared = saved.lines;
+    streak = saved.streak;
+    bestStreak = saved.bestStreak;
+    kintsugiCount = saved.kintsugiCount;
+    kintsugiSockets.clear();
+    for (const k of saved.kintsugi) kintsugiSockets.set(k.r * GRID + k.c, { r: k.r, c: k.c, createdAt: now - 5000, seed: nextTileId++ });
+    rotateTokens = saved.rotateTokens;
+    linesTowardToken = saved.linesTowardToken;
+    movesMade = saved.movesMade;
+    traysDealt = saved.traysDealt;
+    kilnSavedCount = saved.kilnSavedCount;
+    isGameOver = false;
+    selectedSlot = -1;
+    hoverSnap = null;
+    clearingCells = [];
+    particles = [];
+    floaters = [];
+    kilnWaveGlow = [];
+    cleanKilnFlash = null;
+    modalEl.classList.remove('open');
+    clearTrayDealClasses();
+    renderAllTraySlots();
+    updateRotateUI();
+    updateLastHopeCue();
+    updateEmberTension();
+    updateHUD();
+    updateFirstMoveHint();
+    rememberLastMode();
+    resumedRunInfo = { mode: gameMode, score, at: Date.now() };
+  }
+  let resumedRunInfo = null;
+
+  function bootRun() {
+    const saved = isUnranked ? null : loadSavedRun(gameMode);
+    if (saved) restoreSavedRun(saved);
+    else newGame();
+    // Drop a stale Daily run left behind in another slot (e.g. yesterday's unfinished Daily).
+    try {
+      const store = readRunStore();
+      if (store.daily && !validateSavedRun(store.daily, 'daily')) { delete store.daily; writeRunStore(store); }
+    } catch (_) {}
+  }
+
+  function persistOnLeave() {
+    if (isUnranked) return;
+    if (isGameOver) { clearSavedRun(gameMode); return; }
+    saveActiveRun();
+  }
+  window.addEventListener('pagehide', persistOnLeave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persistOnLeave(); });
+
 
   loadPersistence();
   checkPaletteUnlocks(true);
@@ -4026,6 +4324,43 @@
     selectedSlot = -1;
     renderAllTraySlots();
     updateRotateUI();
+    animateTrayDeal();
+    saveActiveRun();
+  }
+
+  // Round 14: staggered tray deal spring + triple clay-tap foley
+  let trayDealSeq = 0;
+  let trayDealPlays = 0;
+  let trayDealReducedSkips = 0;
+  let trayDealLast = null;
+  function clearTrayDealClasses() {
+    slotEls.forEach((slot) => {
+      const c = slot.querySelector('canvas');
+      if (c) c.classList.remove('tray-deal');
+    });
+  }
+  function animateTrayDeal() {
+    clearTrayDealClasses();
+    if (prefersReducedMotion()) {
+      trayDealReducedSkips++;
+      trayDealLast = { skipped: true, delays: [] };
+      return;
+    }
+    const delays = [0, 45, 90];
+    const seq = ++trayDealSeq;
+    const applied = [];
+    slotEls.forEach((slot, i) => {
+      const c = slot.querySelector('canvas');
+      if (!c || !tray[i]) return;
+      c.style.setProperty('--deal-delay', delays[i] + 'ms');
+      void c.offsetWidth;
+      c.classList.add('tray-deal');
+      applied.push(delays[i]);
+    });
+    trayDealPlays++;
+    trayDealLast = { skipped: false, delays: applied, at: performance.now() };
+    Sound.trayDeal();
+    setTimeout(() => { if (seq === trayDealSeq) clearTrayDealClasses(); }, 220 + 90 + 60);
   }
 
   function tileSpeckles(id) {
@@ -4961,6 +5296,7 @@
     updateHUD();
     maybeNewBestMoment();
     checkGameOver();
+    saveActiveRun();
     return true;
   }
 
@@ -5080,6 +5416,7 @@
     updateRotateUI();
     updateLastHopeCue();
     checkGameOver();
+    saveActiveRun();
   }
 
   function triggerZenBreath(silentBatch) {
@@ -5256,6 +5593,7 @@
     }
 
     isGameOver = true;
+    clearSavedRun(gameMode);
     updateRotateUI();
     updateEmberTension();
     beginKilnCooling();
@@ -5296,6 +5634,7 @@
   }
   function requestFreshRun() {
     if (boardSweep) return; // already sweeping into a fresh run
+    clearSavedRun(gameMode);
     const tiles = [];
     for (let r = 0; r < GRID; r++) {
       for (let c = 0; c < GRID; c++) {
@@ -7105,12 +7444,17 @@
     getHearthState: () => ({ enabled: Hearth.isEnabled(), gain: Hearth.getGain(), running: Hearth.isRunning(), nodes: Hearth.hasNodes(), muted: Sound.isMuted(), stored: localStorage.getItem('kiln_hearth_v1') }),
     setHearth: (v) => Hearth.setEnabled(v),
     isKbMode: () => kbMode,
-    placeForTest: (slotIdx, r, c) => placePiece(slotIdx, r, c)
+    placeForTest: (slotIdx, r, c) => placePiece(slotIdx, r, c),
+    saveActiveRun: () => saveActiveRun(),
+    getResumedRun: () => resumedRunInfo,
+    getTrayDealState: () => ({ plays: trayDealPlays, reducedSkips: trayDealReducedSkips, last: trayDealLast, animating: slotEls.map(s => { const c = s.querySelector('canvas'); return !!(c && c.classList.contains('tray-deal')); }) }),
+    getRunRngState: () => (runRng && typeof runRng.getState === 'function') ? runRng.getState() : null,
+    getRunCounters: () => ({ movesMade, traysDealt, linesTowardToken, zenBreathCount, kilnSavedCount, runStartBest, newBestFired: newBestMomentFired })
   };
 
   applyTheme(activeThemeId, false);
   layout();
-  newGame();
+  bootRun();
   const archiveLinkEl = document.getElementById('studio-archive-link');
   let archiveNavigating = false;
   if (archiveLinkEl) {

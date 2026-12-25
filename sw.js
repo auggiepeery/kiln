@@ -1,5 +1,5 @@
 // KILN service worker — network-first for HTML navigation, cache-first for static assets.
-const VERSION = 'kiln-v13';
+const VERSION = 'kiln-v14';
 const STATIC_CACHE = VERSION + '-static';
 const PAGE_CACHE = VERSION + '-pages';
 const PRECACHE = ['./', './play/', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];

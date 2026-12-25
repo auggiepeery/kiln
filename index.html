@@ -901,7 +901,7 @@
           <a class="nav-link" href="#craft">Craft</a>
           <a class="nav-link" href="#notes">Notes</a>
         </div>
-        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=13">Open Studio &#8594;</a>
+        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=14">Open Studio &#8594;</a>
       </nav>
     </div>
   </header>
@@ -910,13 +910,13 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="edition-tag">Edition 13 &middot; Interactive Archive</div>
+          <div class="edition-tag">Edition 14 &middot; Interactive Archive</div>
           <h1 class="hero-title">Clay, heat, and quiet geometry.</h1>
           <p class="hero-desc">
             A tactile stoneware tessellation study fired in five mineral glazes. Arrange hand-cut clay forms into a carved 8&times;8 bed, clear balanced lines, and fuse intersections with molten gold kintsugi.
           </p>
           <div class="hero-actions">
-            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=13">Open Studio &#8594;</a>
+            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=14">Open Studio &#8594;</a>
             <a class="secondary-link" href="#glazes">Explore Glazes</a>
           </div>
           <div class="hero-meta" aria-label="Archive specifications">
@@ -1061,9 +1061,9 @@
         <span>&middot;</span>
         <span>Kyoto Ceramic Archive</span>
         <span>&middot;</span>
-        <span>Edition 13</span>
+        <span>Edition 14</span>
       </div>
-      <a class="footer-cta js-studio-link" href="play/?v=13">Open the Studio &#8594;</a>
+      <a class="footer-cta js-studio-link" href="play/?v=14">Open the Studio &#8594;</a>
     </div>
   </footer>
 </div>
@@ -1663,7 +1663,51 @@
   renderArchiveRecord();
   window.addEventListener('pageshow', renderArchiveRecord);
 
-  // ---- Silky Linen Fade Handoff to /play/?v=13 ----
+  // ---- Round 14: Smart "Resume Studio" CTA when a valid mid-run save exists ----
+  function coverLocalDateKey() {
+    const dt = new Date();
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+  function isResumableRun(run, mode) {
+    if (!run || typeof run !== 'object' || run.mode !== mode) return false;
+    if (mode === 'daily' && run.dailyDate !== coverLocalDateKey()) return false;
+    if (typeof run.score !== 'number' || !isFinite(run.score) || !(run.score > 0)) return false;
+    if (!Array.isArray(run.board) || run.board.length !== 8) return false;
+    for (const row of run.board) {
+      if (!Array.isArray(row) || row.length !== 8) return false;
+      for (const v of row) if (!(v === null || (Number.isInteger(v) && v >= 0 && v <= 4))) return false;
+    }
+    if (!Array.isArray(run.tray) || run.tray.length !== 3) return false;
+    const live = run.tray.filter((p) => p && typeof p === 'object' && p.used !== true);
+    if (live.length === 0) return false;
+    for (const p of live) if (!Array.isArray(p.cells) || p.cells.length === 0) return false;
+    return true;
+  }
+  function hasResumableRun() {
+    try {
+      const raw = localStorage.getItem('kiln_active_run_v1');
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+      const runs = (parsed.runs && typeof parsed.runs === 'object') ? parsed.runs : parsed;
+      let mode = null;
+      try { mode = localStorage.getItem('kiln_last_mode_v1') || localStorage.getItem('kiln_mode_v1'); } catch (_) {}
+      if (mode !== 'classic' && mode !== 'daily' && mode !== 'zen') mode = 'classic';
+      // /play/ reopens the last active mode, so the CTA reflects that mode's saved run.
+      return isResumableRun(runs[mode], mode);
+    } catch (_) { return false; }
+  }
+  function renderResumeCta() {
+    const resume = hasResumableRun();
+    document.querySelectorAll('.cta-pill.js-studio-link').forEach((a) => {
+      a.textContent = resume ? 'Resume Studio \u2192' : 'Open Studio \u2192';
+    });
+    document.documentElement.setAttribute('data-resume', resume ? '1' : '0');
+  }
+  renderResumeCta();
+  window.addEventListener('pageshow', renderResumeCta);
+
+  // ---- Silky Linen Fade Handoff to /play/?v=14 ----
   const pageShell = document.getElementById('page-shell');
   let navigating = false;
 
@@ -1703,7 +1747,8 @@
     getInteractions: () => interactions,
     getCell: (r, c) => (board[r] && board[r][c]) ? { glaze: board[r][c].glaze } : null,
     getPinnedGlaze: () => pinnedGlaze,
-    getArchiveRecord: () => readArchiveRecord()
+    getArchiveRecord: () => readArchiveRecord(),
+    hasResumableRun: () => hasResumableRun()
   };
 
   // Boot
