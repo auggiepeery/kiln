@@ -1670,6 +1670,123 @@
     color: var(--muted);
   }
 
+
+  /* ── Hearth Ambience toggle (Studio tab) ── */
+  .hearth-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 8px 7px 11px;
+    margin: -4px 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+    background: var(--modal-card-sub);
+  }
+  .hearth-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .hearth-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .hearth-sub {
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .hearth-switch {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 4px 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--btn-bg);
+    color: var(--muted);
+    font-family: var(--font);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hearth-switch:focus-visible {
+    outline: 2px solid rgba(200, 90, 58, 0.6);
+    outline-offset: 2px;
+  }
+  .hearth-state {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    min-width: 18px;
+    text-align: right;
+  }
+  .hearth-track {
+    position: relative;
+    width: 30px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(128, 118, 106, 0.28);
+    transition: background-color 0.22s ease;
+  }
+  .hearth-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FBF7EF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hearth-switch[aria-checked="true"] {
+    border-color: rgba(200, 90, 58, 0.45);
+    color: var(--terracotta);
+  }
+  .hearth-switch[aria-checked="true"] .hearth-track {
+    background: var(--terracotta);
+  }
+  .hearth-switch[aria-checked="true"] .hearth-knob {
+    transform: translateX(12px);
+  }
+
+  /* ── Diegetic Kiln-Ember tight-board rim breath ── */
+  .board-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow:
+      inset 0 0 0 1.5px rgba(200, 90, 58, 0.62),
+      inset 0 0 18px 2px rgba(214, 104, 60, 0.30),
+      0 0 26px 3px rgba(206, 96, 54, 0.34);
+    transition: opacity 0.9s ease;
+  }
+  .board-frame.ember-tight::after {
+    opacity: 0.62;
+    animation: emberRimBreath 3.2s ease-in-out infinite;
+  }
+  @keyframes emberRimBreath {
+    0%, 100% { opacity: 0.34; }
+    50% { opacity: 0.92; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .board-frame.ember-tight::after { animation: none; opacity: 0.6; }
+    .hearth-knob, .hearth-track { transition: none; }
+  }
+
   @media (max-height: 700px) {
     .tray { height: 104px; }
     .shell { gap: 12px; }
@@ -1912,6 +2029,17 @@
 
       <div class="studio-sec-label">Studio Palette</div>
       <div class="palette-grid" id="palette-grid"></div>
+
+      <div class="hearth-row" id="hearth-row">
+        <div class="hearth-copy">
+          <span class="hearth-label" id="hearth-label">Hearth Ambience</span>
+          <span class="hearth-sub">Warm kiln room hum</span>
+        </div>
+        <button class="hearth-switch" id="hearth-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="hearth-label">
+          <span class="hearth-state" id="hearth-state">OFF</span>
+          <span class="hearth-track" aria-hidden="true"><span class="hearth-knob"></span></span>
+        </button>
+      </div>
     </div>
 
     <div class="studio-pane" id="studio-pane-ledger" hidden>
@@ -2829,9 +2957,160 @@
     }
 
     return {
+      getContext: () => ctx,
+      ensureContext: () => ensure(),
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
       pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick
+    };
+  })();
+
+
+  // ── Optional procedural "Kiln Hearth" studio ambience ──
+  const STORAGE_HEARTH = 'kiln_hearth_v1';
+  const Hearth = (() => {
+    const LEVEL = 0.035;
+    let enabled = false;
+    try { enabled = localStorage.getItem(STORAGE_HEARTH) === '1'; } catch (_) {}
+    let nodes = null;
+    let unlocked = false;
+    const toggleEl = document.getElementById('hearth-toggle');
+    const stateEl = document.getElementById('hearth-state');
+
+    function renderToggle() {
+      if (!toggleEl) return;
+      toggleEl.setAttribute('aria-checked', enabled ? 'true' : 'false');
+      if (stateEl) stateEl.textContent = enabled ? 'ON' : 'OFF';
+    }
+
+    function makeBrownBuffer(c) {
+      const len = Math.floor(c.sampleRate * 6);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        d[i] = last * 3.2;
+      }
+      // Seamless loop crossfade
+      const fade = Math.floor(c.sampleRate * 0.4);
+      for (let i = 0; i < fade; i++) {
+        const a = i / fade;
+        d[i] = d[i] * a + d[len - fade + i] * (1 - a);
+      }
+      return buf;
+    }
+
+    function build(c) {
+      if (nodes && nodes.ctx === c) return nodes;
+      const src = c.createBufferSource();
+      src.buffer = makeBrownBuffer(c);
+      src.loop = true;
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 190;
+      lp.Q.value = 0.6;
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 38;
+      const bed = c.createGain();
+      bed.gain.value = 1.0;
+
+      // Barely-there warm ceramic-room harmonic (low fifth), slowly breathing
+      const h1 = c.createOscillator(); h1.type = 'sine'; h1.frequency.value = 82.41;
+      const h2 = c.createOscillator(); h2.type = 'sine'; h2.frequency.value = 123.47;
+      const hg = c.createGain(); hg.gain.value = 0.16;
+      const h2g = c.createGain(); h2g.gain.value = 0.45;
+
+      const master = c.createGain();
+      master.gain.value = 0;
+
+      // Super slow modulation of the bed level and filter warmth
+      const lfo = c.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.047;
+      const lfoDepth = c.createGain(); lfoDepth.gain.value = 0.22;
+      lfo.connect(lfoDepth); lfoDepth.connect(bed.gain);
+      const lfo2 = c.createOscillator(); lfo2.type = 'sine'; lfo2.frequency.value = 0.031;
+      const lfo2Depth = c.createGain(); lfo2Depth.gain.value = 34;
+      lfo2.connect(lfo2Depth); lfo2Depth.connect(lp.frequency);
+      const lfo3 = c.createOscillator(); lfo3.type = 'sine'; lfo3.frequency.value = 0.023;
+      const lfo3Depth = c.createGain(); lfo3Depth.gain.value = 0.06;
+      lfo3.connect(lfo3Depth); lfo3Depth.connect(hg.gain);
+
+      src.connect(hp); hp.connect(lp); lp.connect(bed); bed.connect(master);
+      h1.connect(hg); h2.connect(h2g); h2g.connect(hg); hg.connect(master);
+      master.connect(c.destination);
+      src.start(); h1.start(); h2.start(); lfo.start(); lfo2.start(); lfo3.start();
+      nodes = { ctx: c, master };
+      return nodes;
+    }
+
+    function shouldPlay() {
+      return enabled && unlocked && !Sound.isMuted() && !document.hidden;
+    }
+
+    function sync(fade) {
+      const want = shouldPlay();
+      let c = Sound.getContext();
+      if (want && !c) c = Sound.ensureContext();
+      if (!c) return;
+      if (!want && !nodes) return;
+      const n = build(c);
+      const now = c.currentTime;
+      const t = (typeof fade === 'number' ? fade : 0.35);
+      try {
+        n.master.gain.cancelScheduledValues(now);
+        n.master.gain.setValueAtTime(n.master.gain.value, now);
+        n.master.gain.linearRampToValueAtTime(want ? LEVEL : 0, now + t);
+      } catch (_) {}
+      if (want && c.state === 'suspended') c.resume().catch(() => {});
+    }
+
+    function setEnabled(on) {
+      enabled = !!on;
+      try { localStorage.setItem(STORAGE_HEARTH, enabled ? '1' : '0'); } catch (_) {}
+      unlocked = true;
+      renderToggle();
+      sync(0.35);
+    }
+
+    if (toggleEl) {
+      toggleEl.addEventListener('click', () => {
+        setEnabled(!enabled);
+        if (!enabled || Sound.isMuted()) Sound.hoverTick();
+      });
+    }
+
+    const unlockGesture = () => {
+      if (unlocked) return;
+      unlocked = true;
+      if (enabled) sync(0.35);
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.addEventListener(ev, unlockGesture, { passive: true, capture: true }));
+
+    document.addEventListener('visibilitychange', () => {
+      const c = Sound.getContext();
+      if (document.hidden) {
+        if (nodes) {
+          try { nodes.master.gain.cancelScheduledValues(c.currentTime); nodes.master.gain.setValueAtTime(0, c.currentTime); } catch (_) {}
+          try { nodes.master.gain.value = 0; } catch (_) {}
+        }
+        if (c && c.state === 'running') c.suspend().catch(() => {});
+      } else {
+        if (c && c.state === 'suspended' && !Sound.isMuted()) c.resume().catch(() => {});
+        if (nodes) sync(0.35);
+      }
+    });
+
+    renderToggle();
+    return {
+      isEnabled: () => enabled,
+      setEnabled,
+      sync,
+      getGain: () => (nodes ? nodes.master.gain.value : 0),
+      isRunning: () => !!(nodes && nodes.ctx.state === 'running' && nodes.master.gain.value > 0.001),
+      hasNodes: () => !!nodes,
+      level: LEVEL
     };
   })();
 
@@ -3702,6 +3981,33 @@
     }
   }
 
+
+  // Diegetic Kiln-Ember rim: tight board in Classic / Daily Kiln only
+  const boardFrameEl = document.getElementById('board-frame');
+  let emberTight = false;
+  let emberLegalPlacements = 0;
+  function countLegalPlacementsTotal() {
+    let total = 0;
+    for (const piece of tray) {
+      if (!piece) continue;
+      const { rows, cols } = shapeBounds(piece.cells);
+      for (let r = 0; r <= GRID - rows; r++) {
+        for (let c = 0; c <= GRID - cols; c++) {
+          if (canPlaceAt(piece.cells, r, c)) total++;
+        }
+      }
+    }
+    return total;
+  }
+  function updateEmberTension() {
+    const eligible = gameMode === 'classic' || gameMode === 'daily';
+    const legal = countLegalPlacementsTotal();
+    emberLegalPlacements = legal;
+    const on = eligible && !isGameOver && legal >= 1 && (countOccupied() >= 48 || legal <= 2);
+    emberTight = on;
+    if (boardFrameEl) boardFrameEl.classList.toggle('ember-tight', on);
+  }
+
   // Diegetic last-piece cue: tight board + exactly one playable tray piece
   function updateLastHopeCue() {
     const eligibleMode = gameMode === 'classic' || gameMode === 'daily';
@@ -3709,6 +4015,7 @@
     const playable = remaining.filter(i => canPlaceAnywhere(tray[i].cells));
     const on = eligibleMode && !isGameOver && countOccupied() >= 42 && remaining.length >= 2 && playable.length === 1;
     slotEls.forEach((el, i) => el.classList.toggle('last-hope', on && i === playable[0]));
+    updateEmberTension();
   }
 
   function renderAllTraySlots() {
@@ -4380,6 +4687,7 @@
       }
     }
     updateRotateUI();
+    updateLastHopeCue();
     checkGameOver();
   }
 
@@ -4551,6 +4859,7 @@
 
     isGameOver = true;
     updateRotateUI();
+    updateEmberTension();
     Sound.gameOver();
 
     setTimeout(() => {
@@ -4742,7 +5051,7 @@
   });
 
   rotateBtn.addEventListener('click', triggerRotate);
-  soundBtn.addEventListener('click', () => Sound.toggle());
+  soundBtn.addEventListener('click', () => { Sound.toggle(); Hearth.sync(0.35); });
   restartBtn.addEventListener('click', () => newGame());
   function flashButtonLabel(btn, labelEl, tempText, origText) {
     btn.classList.add('flashed');
@@ -6132,6 +6441,10 @@
     getKilnSavedCount: () => kilnSavedCount,
     getTraysDealt: () => traysDealt,
     getLastHopeSlots: () => slotEls.map((el, i) => el.classList.contains('last-hope') ? i : -1).filter(i => i >= 0),
+    updateEmberTension: () => updateEmberTension(),
+    getEmberState: () => ({ tight: emberTight, legal: emberLegalPlacements, occupied: countOccupied(), cls: boardFrameEl.classList.contains('ember-tight') }),
+    getHearthState: () => ({ enabled: Hearth.isEnabled(), gain: Hearth.getGain(), running: Hearth.isRunning(), nodes: Hearth.hasNodes(), muted: Sound.isMuted(), stored: localStorage.getItem('kiln_hearth_v1') }),
+    setHearth: (v) => Hearth.setEnabled(v),
     isKbMode: () => kbMode,
     placeForTest: (slotIdx, r, c) => placePiece(slotIdx, r, c)
   };

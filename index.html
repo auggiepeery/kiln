@@ -807,6 +807,27 @@
     }
   }
 
+  /* Mid-width desktops: keep BED / GLAZES / MODES / YOUR RECORD on one aligned row */
+  @media (min-width: 961px) and (max-width: 1240px) {
+    .hero-meta.has-record {
+      display: grid;
+      grid-template-columns: repeat(4, max-content);
+      justify-content: space-between;
+      column-gap: 10px;
+      align-items: start;
+    }
+    .hero-meta.has-record .meta-item {
+      padding-left: 10px;
+      border-left: 1px solid var(--hairline);
+      min-width: 0;
+    }
+    .hero-meta.has-record .meta-item:first-child { padding-left: 0; border-left: 0; }
+    .hero-meta.has-record .meta-record { padding-left: 10px; }
+    .hero-meta.has-record .meta-k { letter-spacing: 0.1em; white-space: nowrap; }
+    .hero-meta.has-record .meta-v { font-size: clamp(10.5px, 1.15vw, 11.5px); white-space: nowrap; }
+    .hero-meta.has-record { width: calc(100% + 28px); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .page-shell { transition: none; }
@@ -843,7 +864,7 @@
           <a class="nav-link" href="#craft">Craft</a>
           <a class="nav-link" href="#notes">Notes</a>
         </div>
-        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=9">Open Studio &#8594;</a>
+        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=10">Open Studio &#8594;</a>
       </nav>
     </div>
   </header>
@@ -852,13 +873,13 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="edition-tag">Edition 09 &middot; Interactive Archive</div>
+          <div class="edition-tag">Edition 10 &middot; Interactive Archive</div>
           <h1 class="hero-title">Clay, heat, and quiet geometry.</h1>
           <p class="hero-desc">
             A tactile stoneware tessellation study fired in five mineral glazes. Arrange hand-cut clay forms into a carved 8&times;8 bed, clear balanced lines, and fuse intersections with molten gold kintsugi.
           </p>
           <div class="hero-actions">
-            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=9">Open Studio &#8594;</a>
+            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=10">Open Studio &#8594;</a>
             <a class="secondary-link" href="#glazes">Explore Glazes</a>
           </div>
           <div class="hero-meta" aria-label="Archive specifications">
@@ -1003,9 +1024,9 @@
         <span>&middot;</span>
         <span>Kyoto Ceramic Archive</span>
         <span>&middot;</span>
-        <span>Edition 08</span>
+        <span>Edition 10</span>
       </div>
-      <a class="footer-cta js-studio-link" href="play/?v=9">Open the Studio &#8594;</a>
+      <a class="footer-cta js-studio-link" href="play/?v=10">Open the Studio &#8594;</a>
     </div>
   </footer>
 </div>
@@ -1605,7 +1626,7 @@
   renderArchiveRecord();
   window.addEventListener('pageshow', renderArchiveRecord);
 
-  // ---- Silky Linen Fade Handoff to /play/?v=9 ----
+  // ---- Silky Linen Fade Handoff to /play/?v=10 ----
   const pageShell = document.getElementById('page-shell');
   let navigating = false;
 
