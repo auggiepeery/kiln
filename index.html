@@ -57,7 +57,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.48;
+    opacity: 0.42;
     mix-blend-mode: multiply;
   }
 
@@ -70,7 +70,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     overflow: hidden;
     touch-action: none;
@@ -83,8 +83,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    justify-content: center;
+    gap: 22px;
   }
 
   .hud {
@@ -125,8 +125,16 @@
 
   .scores {
     display: flex;
-    align-items: center;
-    gap: 16px;
+    align-items: flex-end;
+    gap: 18px;
+    margin-left: auto;
+    margin-right: 14px;
+  }
+
+  .score-cluster {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
   }
 
   .stat {
@@ -146,15 +154,19 @@
   }
 
   .stat-value {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 27px;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
-    letter-spacing: -0.02em;
+    color: #2C2621;
+    letter-spacing: -0.03em;
   }
 
   .stat-value.best {
-    color: var(--ink-soft);
+    font-size: 19px;
+    font-weight: 600;
+    color: #7A6F64;
+    letter-spacing: -0.02em;
+    padding-bottom: 2px;
   }
 
   .streak-pill {
@@ -171,6 +183,9 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
+    position: absolute;
+    right: calc(100% + 7px);
+    bottom: 3px;
     opacity: 0;
     transform: scale(0.86);
     transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -224,7 +239,7 @@
   }
 
   .board-stage {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
     width: 100%;
     display: flex;
@@ -239,10 +254,12 @@
     padding: 10px;
     background: var(--stoneware);
     box-shadow:
-      inset 0 2px 5px rgba(72, 58, 43, 0.13),
-      inset 0 -1px 0 rgba(255, 252, 245, 0.7),
-      0 12px 30px -14px rgba(44, 38, 33, 0.22),
-      0 2px 6px rgba(44, 38, 33, 0.06);
+      inset 0 4px 9px rgba(62, 48, 34, 0.28),
+      inset 0 1px 0 rgba(58, 44, 32, 0.18),
+      inset 0 -2px 0 rgba(255, 252, 245, 0.82),
+      inset 0 -7px 10px rgba(255, 249, 238, 0.42),
+      0 16px 34px -16px rgba(44, 38, 33, 0.28),
+      0 2px 6px rgba(44, 38, 33, 0.07);
     border: 1px solid rgba(44, 38, 33, 0.08);
     display: flex;
     align-items: center;
@@ -268,17 +285,24 @@
     width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 0 4px;
-    min-height: 28px;
+    min-height: 30px;
   }
 
-  .tray-caption {
+  .tray-hint {
+    margin-right: auto;
     font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.16em;
-    color: var(--muted);
+    letter-spacing: 0.14em;
+    color: #9A6B17;
     text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .tray-hint.visible {
+    opacity: 1;
   }
 
   .rotate-wrap {
@@ -403,7 +427,7 @@
 
   .tray {
     width: 100%;
-    height: 108px;
+    height: 128px;
     border-radius: 16px;
     background: rgba(228, 220, 208, 0.58);
     border: 1px solid rgba(44, 38, 33, 0.08);
@@ -608,16 +632,17 @@
   }
 
   @media (max-height: 700px) {
-    .tray { height: 92px; }
-    .shell { gap: 6px; }
+    .tray { height: 104px; }
+    .shell { gap: 12px; }
     .board-frame { padding: 8px; border-radius: 15px; }
   }
 
   @media (max-width: 410px) {
     .wordmark { font-size: 17px; letter-spacing: 0.2em; margin-right: -0.2em; }
-    .scores { gap: 12px; }
-    .stat-value { font-size: 18px; }
-    .tray { height: 100px; }
+    .scores { gap: 12px; margin-right: 10px; }
+    .stat-value { font-size: 26px; }
+    .stat-value.best { font-size: 18px; }
+    .tray { height: 124px; }
   }
 </style>
 </head>
@@ -635,13 +660,15 @@
           </svg>
         </div>
         <span class="wordmark">KILN</span>
-        <span class="streak-pill" id="streak-pill" aria-live="polite">2×</span>
       </div>
 
       <div class="scores">
-        <div class="stat">
-          <span class="stat-label">Score</span>
-          <span class="stat-value" id="score-val">0</span>
+        <div class="score-cluster">
+          <span class="streak-pill" id="streak-pill" aria-live="polite">2×</span>
+          <div class="stat">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="score-val">0</span>
+          </div>
         </div>
         <div class="stat">
           <span class="stat-label">Best</span>
@@ -679,7 +706,7 @@
 
     <section class="tray-dock" id="tray-dock">
       <div class="tray-bar">
-        <span class="tray-caption" id="tray-caption">Stoneware Tray</span>
+        <span class="tray-hint" id="tray-hint" aria-live="polite"></span>
         <div class="rotate-wrap">
           <div class="pips" id="token-pips" aria-label="Progress to next rotate token">
             <span class="pip"></span>
@@ -803,7 +830,7 @@
   const rotateBtn = document.getElementById('rotate-btn');
   const tokenCountEl = document.getElementById('token-count');
   const pipEls = Array.from(document.querySelectorAll('#token-pips .pip'));
-  const trayCaptionEl = document.getElementById('tray-caption');
+  const trayHintEl = document.getElementById('tray-hint');
   const soundBtn = document.getElementById('sound-btn');
   const soundIconOn = document.getElementById('sound-icon-on');
   const soundIconOff = document.getElementById('sound-icon-off');
@@ -830,14 +857,27 @@
     };
     for (let i = 0; i < d.length; i += 4) {
       const n = rnd();
-      const v = n > 0.5 ? 242 : 212;
-      const a = Math.floor(rnd() * 14);
+      const v = n > 0.5 ? 236 : 206;
+      const a = Math.floor(rnd() * 16);
       d[i] = v;
       d[i + 1] = v - 6;
       d[i + 2] = v - 14;
       d[i + 3] = a;
     }
     octx.putImageData(img, 0, 0);
+    // Short washi fibers, kept faint so the linen reads tactile rather than noisy.
+    for (let i = 0; i < 46; i++) {
+      const x = rnd() * w;
+      const y = rnd() * h;
+      const len = 5 + rnd() * 11;
+      const ang = (rnd() - 0.5) * 0.7 + (rnd() > 0.5 ? 0 : Math.PI / 2);
+      octx.strokeStyle = rnd() > 0.45 ? 'rgba(120, 98, 74, 0.055)' : 'rgba(255, 252, 244, 0.07)';
+      octx.lineWidth = 0.6;
+      octx.beginPath();
+      octx.moveTo(x, y);
+      octx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      octx.stroke();
+    }
 
     grainCanvas.width = window.innerWidth;
     grainCanvas.height = window.innerHeight;
@@ -870,44 +910,104 @@
       soundIconOff.style.display = muted ? '' : 'none';
     }
 
+    let noiseBuf = null;
+    function noise(c) {
+      if (!noiseBuf || noiseBuf.sampleRate !== c.sampleRate) {
+        const len = Math.floor(c.sampleRate * 0.25);
+        noiseBuf = c.createBuffer(1, len, c.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      return src;
+    }
+
     function pickup() {
       const c = ensure(); if (!c) return;
       const now = c.currentTime;
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(480, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.032);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.075, now + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.048);
-      osc.connect(gain); gain.connect(c.destination);
-      osc.start(now); osc.stop(now + 0.055);
+      // Soft dry clay lift: brief filtered noise tick, almost no tone.
+      const src = noise(c);
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1450, now);
+      bp.Q.value = 1.1;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.09, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0006, now + 0.038);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(now); src.stop(now + 0.045);
+
+      const body = c.createOscillator();
+      const bg = c.createGain();
+      body.type = 'triangle';
+      body.frequency.setValueAtTime(310, now);
+      body.frequency.exponentialRampToValueAtTime(240, now + 0.03);
+      bg.gain.setValueAtTime(0.0001, now);
+      bg.gain.exponentialRampToValueAtTime(0.028, now + 0.004);
+      bg.gain.exponentialRampToValueAtTime(0.0005, now + 0.04);
+      body.connect(bg); bg.connect(c.destination);
+      body.start(now); body.stop(now + 0.045);
+    }
+
+    let lastTickAt = 0;
+    function hoverTick() {
+      const c = ensure(); if (!c) return;
+      const tms = performance.now();
+      if (tms - lastTickAt < 45) return;
+      lastTickAt = tms;
+      const now = c.currentTime;
+      const src = noise(c);
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2100, now);
+      bp.Q.value = 2.4;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.018, now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0004, now + 0.022);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(now); src.stop(now + 0.028);
     }
 
     function place() {
       const c = ensure(); if (!c) return;
       const now = c.currentTime;
+      // Weighty stoneware clack-thud: filtered noise transient + warm low woody body.
+      const src = noise(c);
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1800, now);
+      lp.frequency.exponentialRampToValueAtTime(420, now + 0.05);
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.exponentialRampToValueAtTime(0.22, now + 0.003);
+      ng.gain.exponentialRampToValueAtTime(0.0006, now + 0.055);
+      src.connect(lp); lp.connect(ng); ng.connect(c.destination);
+      src.start(now); src.stop(now + 0.06);
+
       const body = c.createOscillator();
       const bg = c.createGain();
       body.type = 'sine';
-      body.frequency.setValueAtTime(165, now);
-      body.frequency.exponentialRampToValueAtTime(88, now + 0.075);
-      bg.gain.setValueAtTime(0.001, now);
-      bg.gain.linearRampToValueAtTime(0.16, now + 0.005);
-      bg.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+      body.frequency.setValueAtTime(148, now);
+      body.frequency.exponentialRampToValueAtTime(72, now + 0.11);
+      bg.gain.setValueAtTime(0.0001, now);
+      bg.gain.linearRampToValueAtTime(0.2, now + 0.006);
+      bg.gain.exponentialRampToValueAtTime(0.0007, now + 0.14);
       body.connect(bg); bg.connect(c.destination);
-      body.start(now); body.stop(now + 0.095);
+      body.start(now); body.stop(now + 0.15);
 
-      const click = c.createOscillator();
-      const cg = c.createGain();
-      click.type = 'triangle';
-      click.frequency.setValueAtTime(920, now);
-      click.frequency.exponentialRampToValueAtTime(520, now + 0.025);
-      cg.gain.setValueAtTime(0.06, now);
-      cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
-      click.connect(cg); cg.connect(c.destination);
-      click.start(now); click.stop(now + 0.036);
+      const wood = c.createOscillator();
+      const wg = c.createGain();
+      wood.type = 'triangle';
+      wood.frequency.setValueAtTime(246, now);
+      wood.frequency.exponentialRampToValueAtTime(168, now + 0.06);
+      wg.gain.setValueAtTime(0.0001, now);
+      wg.gain.linearRampToValueAtTime(0.055, now + 0.004);
+      wg.gain.exponentialRampToValueAtTime(0.0005, now + 0.08);
+      wood.connect(wg); wg.connect(c.destination);
+      wood.start(now); wood.stop(now + 0.085);
     }
 
     function clear(linesCount, streakCount) {
@@ -924,9 +1024,9 @@
         const g = c.createGain();
         const og = c.createGain();
         osc.type = 'sine';
-        overtone.type = 'triangle';
+        overtone.type = 'sine';
         osc.frequency.setValueAtTime(freq, t);
-        overtone.frequency.setValueAtTime(freq * 2, t);
+        overtone.frequency.setValueAtTime(freq * 2.76, t);
         g.gain.setValueAtTime(0.001, t);
         g.gain.linearRampToValueAtTime(0.115, t + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
@@ -936,6 +1036,38 @@
         overtone.connect(og); og.connect(c.destination);
         osc.start(t); osc.stop(t + 0.36);
         overtone.start(t); overtone.stop(t + 0.16);
+      }
+    }
+
+    function harmony(pure) {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.05;
+      // Resonant ceramic singing-bowl: slow swell, inharmonic bowl partials, long shimmer.
+      const partials = pure
+        ? [[392.00, 0.07, 1.7], [784.00, 0.028, 1.5], [1056.0, 0.022, 1.35], [1568.0, 0.012, 1.1], [523.25, 0.04, 1.6]]
+        : [[440.00, 0.06, 1.45], [1186.0, 0.02, 1.15], [2240.0, 0.01, 0.85]];
+      for (const [freq, amp, dur] of partials) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        // gentle beating shimmer
+        osc.detune.setValueAtTime(0, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+
+        const beat = c.createOscillator();
+        const bg = c.createGain();
+        beat.type = 'sine';
+        beat.frequency.setValueAtTime(freq * 1.004, now);
+        bg.gain.setValueAtTime(0.0001, now);
+        bg.gain.exponentialRampToValueAtTime(amp * 0.45, now + 0.08);
+        bg.gain.exponentialRampToValueAtTime(0.0003, now + dur * 0.9);
+        beat.connect(bg); bg.connect(c.destination);
+        beat.start(now); beat.stop(now + dur);
       }
     }
 
@@ -998,7 +1130,7 @@
     return {
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, place, clear, rotate, tokenEarn, gameOver
+      pickup, hoverTick, place, clear, harmony, rotate, tokenEarn, gameOver
     };
   })();
 
@@ -1026,6 +1158,8 @@
   let particles = [];
   let floaters = [];
   let kilnWaveGlow = [];
+  let lastClear = null;
+  let lastHoverKey = '';
 
   let selectedSlot = -1;
   let drag = null;
@@ -1112,6 +1246,44 @@
       if (full) completingCols.push(c);
     }
     return { completingRows, completingCols };
+  }
+
+  // Glaze harmony: most frequent glaze among the 8 cells of a completed line.
+  // glazeAt(r, c) returns the glaze index, or null if empty.
+  function lineGlazeMajority(kind, idx, glazeAt) {
+    const counts = [0, 0, 0, 0, 0];
+    for (let i = 0; i < GRID; i++) {
+      const r = kind === 'row' ? idx : i;
+      const c = kind === 'row' ? i : idx;
+      const g = glazeAt(r, c);
+      if (g === null || g === undefined) continue;
+      counts[g]++;
+    }
+    let best = 0, bestG = 0;
+    for (let g = 0; g < counts.length; g++) {
+      if (counts[g] > best) { best = counts[g]; bestG = g; }
+    }
+    const level = best >= 8 ? 'pure' : best >= 5 ? 'harmony' : null;
+    return { count: best, glaze: bestG, level };
+  }
+
+  function previewGlazeAt(piece, r0, c0) {
+    const placed = new Set(piece.cells.map(([dr, dc]) => (r0 + dr) * GRID + (c0 + dc)));
+    return (r, c) => {
+      if (board[r][c]) return board[r][c].glaze;
+      if (placed.has(r * GRID + c)) return piece.glaze;
+      return null;
+    };
+  }
+
+  function boardGlazeAt(r, c) {
+    return board[r][c] ? board[r][c].glaze : null;
+  }
+
+  function harmonyFactor(level) {
+    if (level === 'pure') return 2;
+    if (level === 'harmony') return 1.5;
+    return 1;
   }
 
   function pickWeightedShape(allowTier3) {
@@ -1207,11 +1379,18 @@
     const lipH = Math.max(2.5, size * 0.095);
 
     if (ghost) {
+      // Soft glaze tint with a crisp dashed inner rim, so the landing cell reads precisely.
       roundRectPath(ctx, x + 1, y + 1, size - 2, size - 2, r);
       ctx.fillStyle = g.body;
+      ctx.globalAlpha = alpha * 0.30;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(250, 246, 238, 0.65)';
-      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = alpha * 0.92;
+      const inset = Math.max(3, size * 0.13);
+      roundRectPath(ctx, x + inset, y + inset, size - inset * 2, size - inset * 2, Math.max(2.5, r - inset * 0.55));
+      ctx.setLineDash([Math.max(2.4, size * 0.11), Math.max(2.2, size * 0.085)]);
+      ctx.lineDashOffset = size * 0.04;
+      ctx.strokeStyle = g.dark;
+      ctx.lineWidth = Math.max(1.15, size * 0.038);
       ctx.stroke();
       ctx.restore();
       return;
@@ -1290,11 +1469,18 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     buildGrainOverlay();
 
-    const stageRect = boardStageEl.getBoundingClientRect();
     const framePad = window.innerHeight <= 700 ? 16 : 20;
-    const maxW = Math.min(stageRect.width - framePad - 4, 468);
-    const maxH = stageRect.height - framePad - 4;
-    const rawSide = Math.max(240, Math.floor(Math.min(maxW, maxH)));
+    const hudEl = document.querySelector('.hud');
+    const dockEl = document.getElementById('tray-dock');
+    const appEl = document.querySelector('.app');
+    const appCs = getComputedStyle(appEl);
+    const padY = parseFloat(appCs.paddingTop) + parseFloat(appCs.paddingBottom);
+    const gapY = parseFloat(getComputedStyle(shellEl).rowGap) || 22;
+    const availH = window.innerHeight - padY - hudEl.offsetHeight - dockEl.offsetHeight - gapY * 2 - 2;
+    const availW = Math.min(window.innerWidth - 28, 500);
+    const maxW = Math.min(availW - framePad - 4, 476);
+    const maxH = availH - framePad - 2;
+    const rawSide = Math.max(220, Math.floor(Math.min(maxW, maxH)));
 
     padPx = Math.max(4, Math.round(rawSide * 0.016));
     gapPx = Math.max(3, Math.round(rawSide * 0.012));
@@ -1334,10 +1520,10 @@
     slotEl.classList.toggle('unplaceable', !placeable);
 
     const { rows, cols } = shapeBounds(piece.cells);
-    const slotW = Math.max(76, slotEl.clientWidth - 14);
-    const slotH = Math.max(66, slotEl.clientHeight - 14);
-    const gap = 2.5;
-    const maxTile = Math.min(24, cellPx * 0.56);
+    const slotW = Math.max(76, slotEl.clientWidth - 10);
+    const slotH = Math.max(66, slotEl.clientHeight - 12);
+    const gap = 3;
+    const maxTile = Math.min(30, cellPx * 0.68);
     const tile = Math.max(11, Math.min(
       maxTile,
       Math.floor((slotW - gap * (cols - 1)) / cols),
@@ -1420,7 +1606,10 @@
 
     if (!best) return null;
     const { completingRows, completingCols } = getCompletingLines(piece.cells, best.r, best.c);
-    return { r: best.r, c: best.c, piece, completingRows, completingCols };
+    const glazeAt = previewGlazeAt(piece, best.r, best.c);
+    const harmonyRows = completingRows.map(r => lineGlazeMajority('row', r, glazeAt));
+    const harmonyCols = completingCols.map(c => lineGlazeMajority('col', c, glazeAt));
+    return { r: best.r, c: best.c, piece, completingRows, completingCols, harmonyRows, harmonyCols };
   }
 
   function spawnCeramicBurst(r, c, glazeIdx) {
@@ -1466,7 +1655,7 @@
     }
   }
 
-  function addFloater(x, y, text, sub, color) {
+  function addFloater(x, y, text, sub, color, kind) {
     const clampedX = Math.max(66, Math.min(boardPx - 66, x));
     const clampedY = Math.max(46, Math.min(boardPx - 36, y));
     floaters.push({
@@ -1475,8 +1664,9 @@
       text,
       sub: sub || '',
       color: color || '#2C2621',
+      kind: kind || '',
       start: performance.now(),
-      duration: 920
+      duration: kind ? 1180 : 920
     });
   }
 
@@ -1530,17 +1720,48 @@
 
       const baseLinePts = totalLines === 1 ? 100 : totalLines === 2 ? 250 : totalLines === 3 ? 450 : totalLines * 180;
       const mult = 1 + (streak - 1) * 0.5;
-      const clearPts = Math.round((baseLinePts * mult) / 10) * 10;
+
+      const lineInfos = [];
+      for (const r of fullRows) lineInfos.push({ type: 'row', idx: r, ...lineGlazeMajority('row', r, boardGlazeAt) });
+      for (const c of fullCols) lineInfos.push({ type: 'col', idx: c, ...lineGlazeMajority('col', c, boardGlazeAt) });
+      const share = baseLinePts / totalLines;
+      let weighted = 0;
+      let anyHarmony = false;
+      let anyPure = false;
+      for (const info of lineInfos) {
+        weighted += share * harmonyFactor(info.level);
+        if (info.level === 'harmony') anyHarmony = true;
+        if (info.level === 'pure') anyPure = true;
+      }
+      const clearPts = Math.round((weighted * mult) / 10) * 10;
+      const plainPts = Math.round((baseLinePts * mult) / 10) * 10;
       score += clearPts;
+      lastClear = {
+        lines: totalLines,
+        clearPts,
+        plainPts,
+        bonus: clearPts - plainPts,
+        harmony: anyHarmony,
+        pure: anyPure,
+        label: anyPure ? 'PURE GLAZE' : anyHarmony ? 'HARMONY' : '',
+        linesInfo: lineInfos.map(i => ({ type: i.type, idx: i.idx, count: i.count, glaze: i.glaze, level: i.level }))
+      };
 
       const toClear = new Map();
-      for (const r of fullRows) {
-        kilnWaveGlow.push({ type: 'row', idx: r, start: now, duration: 420 });
-        for (let c = 0; c < GRID; c++) toClear.set(r * GRID + c, [r, c]);
-      }
-      for (const c of fullCols) {
-        kilnWaveGlow.push({ type: 'col', idx: c, start: now, duration: 420 });
-        for (let r = 0; r < GRID; r++) toClear.set(r * GRID + c, [r, c]);
+      for (const info of lineInfos) {
+        kilnWaveGlow.push({
+          type: info.type,
+          idx: info.idx,
+          start: now,
+          duration: info.level ? 640 : 420,
+          level: info.level,
+          glaze: info.glaze
+        });
+        if (info.type === 'row') {
+          for (let c = 0; c < GRID; c++) toClear.set(info.idx * GRID + c, [info.idx, c]);
+        } else {
+          for (let r = 0; r < GRID; r++) toClear.set(r * GRID + info.idx, [r, info.idx]);
+        }
       }
 
       const originR = r0 + shapeBounds(piece.cells).rows / 2;
@@ -1563,6 +1784,8 @@
       }
 
       Sound.clear(totalLines, streak);
+      if (anyPure) Sound.harmony(true);
+      else if (anyHarmony) Sound.harmony(false);
 
       let earnedToken = false;
       if (totalLines >= 2) {
@@ -1589,11 +1812,13 @@
       }
 
       const subParts = [];
+      if (anyPure) subParts.push('PURE GLAZE');
+      else if (anyHarmony) subParts.push('HARMONY');
       if (totalLines === 2) subParts.push('DOUBLE FIRE');
       else if (totalLines === 3) subParts.push('TRIPLE FIRE');
       else if (totalLines >= 4) subParts.push('GRAND KILN');
       if (streak >= 2) subParts.push(streak + '× STREAK');
-      addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), '#9B3D22');
+      addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), '#9B3D22', anyPure ? 'pure' : anyHarmony ? 'harmony' : '');
     } else {
       streak = 0;
     }
@@ -1640,11 +1865,11 @@
     rotateBtn.classList.toggle('pulse-save', canSaveWithRotate);
 
     if (canSaveWithRotate) {
-      trayCaptionEl.textContent = 'Rotate to fit';
-    } else if (selectedSlot !== -1 && tray[selectedSlot]) {
-      trayCaptionEl.textContent = 'Tap board to place';
+      trayHintEl.textContent = 'Rotate to fit';
+      trayHintEl.classList.add('visible');
     } else {
-      trayCaptionEl.textContent = 'Stoneware Tray';
+      trayHintEl.textContent = '';
+      trayHintEl.classList.remove('visible');
     }
   }
 
@@ -1770,6 +1995,13 @@
     dragCanvas.style.transform = 'translate3d(' + tx + 'px, ' + ty + 'px, 0)';
     drag.snap = computeSnap(drag.piece, clientX, clientY, isTouch);
     hoverSnap = drag.snap;
+    noteHoverCell(hoverSnap);
+  }
+
+  function noteHoverCell(snap) {
+    const key = snap ? (snap.r + ',' + snap.c) : '';
+    if (key && key !== lastHoverKey) Sound.hoverTick();
+    lastHoverKey = key;
   }
 
   window.addEventListener('pointermove', (e) => {
@@ -1795,8 +2027,10 @@
       if (e.clientX >= rect.left - 24 && e.clientX <= rect.right + 24 &&
           e.clientY >= rect.top - 24 && e.clientY <= rect.bottom + 24) {
         hoverSnap = computeSnap(tray[selectedSlot], e.clientX, e.clientY, false);
+        noteHoverCell(hoverSnap);
       } else {
         hoverSnap = null;
+        lastHoverKey = '';
       }
     }
   }, { passive: true });
@@ -1917,6 +2151,16 @@
       }
     }
 
+    const previewHarmony = new Map();
+    if (hoverSnap) {
+      (hoverSnap.harmonyRows || []).forEach((info, i) => {
+        if (info.level) previewHarmony.set('row' + hoverSnap.completingRows[i], info);
+      });
+      (hoverSnap.harmonyCols || []).forEach((info, i) => {
+        if (info.level) previewHarmony.set('col' + hoverSnap.completingCols[i], info);
+      });
+    }
+
     if (hotRows.size > 0 || hotCols.size > 0) {
       bctx.save();
       const fillA = (0.14 + pulse * 0.12).toFixed(3);
@@ -1942,21 +2186,121 @@
       bctx.restore();
     }
 
+    if (previewHarmony.size > 0) {
+      bctx.save();
+      for (const [key, info] of previewHarmony) {
+        const g = GLAZES[info.glaze];
+        const pure = info.level === 'pure';
+        const shimmer = 0.16 + pulse * 0.12;
+        bctx.globalAlpha = shimmer;
+        if (key.startsWith('row')) {
+          const idx = Number(key.slice(3));
+          const y = padPx + idx * (cellPx + gapPx) - 2;
+          const grad = bctx.createLinearGradient(padPx, 0, boardPx - padPx, 0);
+          grad.addColorStop(0, pure ? 'rgba(232, 190, 96, 0)' : g.light);
+          grad.addColorStop(0.5, pure ? '#F3D48A' : g.top);
+          grad.addColorStop(1, pure ? 'rgba(232, 190, 96, 0)' : g.light);
+          roundRectPath(bctx, padPx - 2, y, boardPx - padPx * 2 + 4, cellPx + 4, sockRadius + 2);
+          bctx.fillStyle = grad;
+          bctx.fill();
+        } else {
+          const idx = Number(key.slice(3));
+          const x = padPx + idx * (cellPx + gapPx) - 2;
+          const grad = bctx.createLinearGradient(0, padPx, 0, boardPx - padPx);
+          grad.addColorStop(0, pure ? 'rgba(232, 190, 96, 0)' : g.light);
+          grad.addColorStop(0.5, pure ? '#F3D48A' : g.top);
+          grad.addColorStop(1, pure ? 'rgba(232, 190, 96, 0)' : g.light);
+          roundRectPath(bctx, x, padPx - 2, cellPx + 4, boardPx - padPx * 2 + 4, sockRadius + 2);
+          bctx.fillStyle = grad;
+          bctx.fill();
+        }
+      }
+      bctx.restore();
+    }
+
     for (let i = kilnWaveGlow.length - 1; i >= 0; i--) {
       const w = kilnWaveGlow[i];
       const t = (now - w.start) / w.duration;
       if (t >= 1) { kilnWaveGlow.splice(i, 1); continue; }
-      const a = (Math.sin(t * Math.PI) * 0.42).toFixed(3);
+      const a = Math.sin(Math.min(1, t) * Math.PI) * (w.level ? 0.55 : 0.42);
       bctx.save();
+      let lx, ly, lw, lh;
       if (w.type === 'row') {
-        const y = padPx + w.idx * (cellPx + gapPx) - 1;
-        roundRectPath(bctx, padPx - 1, y, boardPx - padPx * 2 + 2, cellPx + 2, sockRadius + 1);
+        ly = padPx + w.idx * (cellPx + gapPx) - 1;
+        lx = padPx - 1;
+        lw = boardPx - padPx * 2 + 2;
+        lh = cellPx + 2;
       } else {
-        const x = padPx + w.idx * (cellPx + gapPx) - 1;
-        roundRectPath(bctx, x, padPx - 1, cellPx + 2, boardPx - padPx * 2 + 2, sockRadius + 1);
+        lx = padPx + w.idx * (cellPx + gapPx) - 1;
+        ly = padPx - 1;
+        lw = cellPx + 2;
+        lh = boardPx - padPx * 2 + 2;
       }
-      bctx.fillStyle = 'rgba(245, 208, 122, ' + a + ')';
-      bctx.fill();
+      roundRectPath(bctx, lx, ly, lw, lh, sockRadius + 1);
+      if (w.level === 'pure') {
+        bctx.fillStyle = 'rgba(236, 196, 104, ' + (a * 0.72).toFixed(3) + ')';
+        bctx.fill();
+        // Kintsugi: warm gold seams tracing the cleared line.
+        bctx.save();
+        roundRectPath(bctx, lx, ly, lw, lh, sockRadius + 1);
+        bctx.clip();
+        bctx.strokeStyle = 'rgba(184, 132, 42, ' + Math.min(0.9, a + 0.15).toFixed(3) + ')';
+        bctx.lineWidth = 1.6;
+        bctx.beginPath();
+        if (w.type === 'row') {
+          const mid = ly + lh * 0.52;
+          bctx.moveTo(lx, mid);
+          for (let k = 1; k <= 8; k++) {
+            const px = lx + (lw * k) / 8;
+            const py = mid + ((k % 2) ? -1 : 1) * lh * 0.16;
+            bctx.lineTo(px, py);
+          }
+        } else {
+          const mid = lx + lw * 0.52;
+          bctx.moveTo(mid, ly);
+          for (let k = 1; k <= 8; k++) {
+            const py = ly + (lh * k) / 8;
+            const px = mid + ((k % 2) ? -1 : 1) * lw * 0.16;
+            bctx.lineTo(px, py);
+          }
+        }
+        bctx.stroke();
+        bctx.restore();
+      } else if (w.level === 'harmony') {
+        const g = GLAZES[w.glaze] || GLAZES[0];
+        bctx.fillStyle = g.body;
+        bctx.globalAlpha = a * 0.38;
+        bctx.fill();
+        bctx.globalAlpha = 1;
+        // Luminous ripple traveling along the line.
+        bctx.save();
+        roundRectPath(bctx, lx, ly, lw, lh, sockRadius + 1);
+        bctx.clip();
+        const travel = t;
+        if (w.type === 'row') {
+          const cx = lx + lw * travel;
+          const rg = bctx.createLinearGradient(cx - lw * 0.22, 0, cx + lw * 0.22, 0);
+          rg.addColorStop(0, 'rgba(255, 248, 232, 0)');
+          rg.addColorStop(0.5, g.light);
+          rg.addColorStop(1, 'rgba(255, 248, 232, 0)');
+          bctx.globalAlpha = Math.sin(t * Math.PI) * 0.85;
+          bctx.fillStyle = rg;
+          bctx.fillRect(lx, ly, lw, lh);
+        } else {
+          const cy = ly + lh * travel;
+          const rg = bctx.createLinearGradient(0, cy - lh * 0.22, 0, cy + lh * 0.22);
+          rg.addColorStop(0, 'rgba(255, 248, 232, 0)');
+          rg.addColorStop(0.5, g.light);
+          rg.addColorStop(1, 'rgba(255, 248, 232, 0)');
+          bctx.globalAlpha = Math.sin(t * Math.PI) * 0.85;
+          bctx.fillStyle = rg;
+          bctx.fillRect(lx, ly, lw, lh);
+        }
+        bctx.restore();
+      } else {
+        bctx.fillStyle = 'rgba(245, 208, 122, ' + a.toFixed(3) + ')';
+        bctx.fill();
+      }
       bctx.restore();
     }
 
@@ -2063,12 +2407,38 @@
       bctx.fillText(f.text, f.x, y);
 
       if (f.sub) {
-        bctx.font = '700 10.5px ' + getComputedStyle(document.body).fontFamily;
-        bctx.lineWidth = 4;
-        bctx.strokeStyle = 'rgba(244, 239, 230, 0.92)';
-        bctx.strokeText(f.sub, f.x, y + 18);
-        bctx.fillStyle = '#8C5B14';
-        bctx.fillText(f.sub, f.x, y + 18);
+        const special = f.kind === 'harmony' || f.kind === 'pure';
+        bctx.font = (special ? '700 11px ' : '700 10.5px ') + getComputedStyle(document.body).fontFamily;
+        if (special) {
+          const label = f.kind === 'pure' ? 'PURE GLAZE' : 'HARMONY';
+          const rest = f.sub.startsWith(label) ? f.sub.slice(label.length) : '';
+          bctx.font = '700 22px ' + getComputedStyle(document.body).fontFamily;
+          const scoreW = bctx.measureText(f.text).width;
+          bctx.font = '700 10.5px ' + getComputedStyle(document.body).fontFamily;
+          const labW = bctx.measureText(label).width;
+          let lx = f.x + scoreW / 2 + 10 + labW / 2;
+          if (lx + labW / 2 > boardPx - 8) lx = f.x - scoreW / 2 - 10 - labW / 2;
+          lx = Math.max(labW / 2 + 8, lx);
+          bctx.letterSpacing = '0.12em';
+          bctx.lineWidth = 4;
+          bctx.strokeStyle = 'rgba(244, 239, 230, 0.94)';
+          bctx.strokeText(label, lx, y + 1);
+          bctx.fillStyle = f.kind === 'pure' ? '#8A6414' : '#7A4A32';
+          bctx.fillText(label, lx, y + 1);
+          bctx.letterSpacing = '0px';
+          if (rest.replace(/^[ ·]+/, '')) {
+            const tail = rest.replace(/^[ ·]+/, '');
+            bctx.strokeText(tail, f.x, y + 18);
+            bctx.fillStyle = '#8C5B14';
+            bctx.fillText(tail, f.x, y + 18);
+          }
+        } else {
+          bctx.lineWidth = 4;
+          bctx.strokeStyle = 'rgba(244, 239, 230, 0.92)';
+          bctx.strokeText(f.sub, f.x, y + 18);
+          bctx.fillStyle = '#8C5B14';
+          bctx.fillText(f.sub, f.x, y + 18);
+        }
       }
       bctx.restore();
     }
@@ -2124,8 +2494,21 @@
       const p = tray[slotIdx];
       if (!p) { hoverSnap = null; return; }
       const res = getCompletingLines(p.cells, r, c);
-      hoverSnap = { r, c, piece: p, completingRows: res.completingRows, completingCols: res.completingCols };
-    }
+      const glazeAt = previewGlazeAt(p, r, c);
+      hoverSnap = {
+        r, c, piece: p,
+        completingRows: res.completingRows,
+        completingCols: res.completingCols,
+        harmonyRows: res.completingRows.map(rr => lineGlazeMajority('row', rr, glazeAt)),
+        harmonyCols: res.completingCols.map(cc => lineGlazeMajority('col', cc, glazeAt))
+      };
+    },
+    getLastClear: () => lastClear,
+    getFloaters: () => floaters.map(f => ({ text: f.text, sub: f.sub, kind: f.kind })),
+    setBoardCellForTest: (r, c, glaze) => {
+      board[r][c] = glaze === null ? null : { glaze, id: nextTileId++, placedAt: performance.now() - 500 };
+    },
+    newGame: () => newGame()
   };
 
   layout();
