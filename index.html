@@ -639,8 +639,8 @@
   }
 
   .tray-slot.unplaceable canvas {
-    opacity: 0.45;
-    filter: saturate(0.55);
+    opacity: 0.42;
+    filter: saturate(0.45);
   }
 
   .tray-slot canvas {
@@ -687,7 +687,7 @@
     border-radius: 20px;
     border: 1px solid var(--modal-border);
     box-shadow: 0 24px 60px -16px var(--modal-shadow), inset 0 1px 0 var(--modal-inset);
-    padding: 26px 24px 24px;
+    padding: 22px 22px 20px;
     text-align: center;
     transform: translateY(14px) scale(0.97);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -745,7 +745,7 @@
     letter-spacing: -0.03em;
     color: var(--ink);
     line-height: 1.05;
-    margin: 4px 0 18px;
+    margin: 2px 0 14px;
   }
 
   .modal-stats {
@@ -754,8 +754,8 @@
     gap: 8px;
     background: var(--modal-card-sub);
     border-radius: 13px;
-    padding: 12px 8px;
-    margin-bottom: 20px;
+    padding: 11px 8px;
+    margin-bottom: 16px;
     border: 1px solid var(--tray-border);
   }
 
@@ -817,6 +817,58 @@
 
   .primary-btn:active {
     transform: scale(0.98);
+  }
+
+  .modal-secondary-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin-top: 9px;
+  }
+
+  .secondary-btn {
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--modal-card-sub);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+
+  .secondary-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .secondary-btn:hover {
+    background: var(--btn-bg-hover);
+    border-color: var(--terracotta);
+  }
+
+  .secondary-btn:active {
+    transform: scale(0.97);
+  }
+
+  .secondary-btn.flashed {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+    background: rgba(200, 90, 58, 0.10);
   }
 
 
@@ -1352,6 +1404,24 @@
       </div>
     </div>
     <button class="primary-btn" id="play-again-btn" type="button">Play Again</button>
+    <div class="modal-secondary-row">
+      <button class="secondary-btn" id="share-text-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12"/>
+          <path d="M7.5 7.5L12 3l4.5 4.5"/>
+          <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+        </svg>
+        <span id="share-text-label">Share</span>
+      </button>
+      <button class="secondary-btn" id="share-card-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="18" rx="2.5"/>
+          <rect x="7.5" y="6.5" width="9" height="7" rx="1"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+        </svg>
+        <span id="share-card-label">Card</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1442,7 +1512,17 @@
       floaterStroke: 'rgba(244, 239, 230, 0.92)',
       floaterMain: '#9B3D22',
       floaterGold: '#8F6112',
-      floaterHarmony: '#7A4A32'
+      floaterHarmony: '#7A4A32',
+      floaterHalo: 'rgba(244, 239, 230, 0.96)',
+      cardBg: '#F4EFE6',
+      cardBgEdge: '#EBE3D5',
+      cardInk: '#2C2621',
+      cardMuted: '#7E7266',
+      cardHairline: 'rgba(44, 38, 33, 0.16)',
+      cardHairlineStrong: 'rgba(44, 38, 33, 0.28)',
+      cardSub: 'rgba(228, 220, 208, 0.56)',
+      cardAccent: '#C85A3A',
+      cardGold: '#9A6B17'
     },
     'celadon-morning': {
       id: 'celadon-morning',
@@ -1465,7 +1545,17 @@
       floaterStroke: 'rgba(236, 241, 235, 0.94)',
       floaterMain: '#9A3F25',
       floaterGold: '#855E14',
-      floaterHarmony: '#3D6750'
+      floaterHarmony: '#3D6750',
+      floaterHalo: 'rgba(236, 241, 235, 0.96)',
+      cardBg: '#ECF1EB',
+      cardBgEdge: '#E0E8DF',
+      cardInk: '#232B25',
+      cardMuted: '#657569',
+      cardHairline: 'rgba(35, 43, 37, 0.16)',
+      cardHairlineStrong: 'rgba(35, 43, 37, 0.28)',
+      cardSub: 'rgba(214, 224, 212, 0.58)',
+      cardAccent: '#BE583B',
+      cardGold: '#8A6216'
     },
     'kyoto-dusk': {
       id: 'kyoto-dusk',
@@ -1488,7 +1578,17 @@
       floaterStroke: 'rgba(33, 29, 25, 0.94)',
       floaterMain: '#F09474',
       floaterGold: '#F0C76E',
-      floaterHarmony: '#E8C58E'
+      floaterHarmony: '#E8C58E',
+      floaterHalo: 'rgba(26, 22, 18, 0.94)',
+      cardBg: '#2A2521',
+      cardBgEdge: '#211D19',
+      cardInk: '#EDE6DC',
+      cardMuted: '#A19588',
+      cardHairline: 'rgba(237, 230, 220, 0.16)',
+      cardHairlineStrong: 'rgba(237, 230, 220, 0.30)',
+      cardSub: 'rgba(33, 29, 25, 0.72)',
+      cardAccent: '#D26948',
+      cardGold: '#E5BC68'
     },
     'obsidian-ink': {
       id: 'obsidian-ink',
@@ -1511,7 +1611,17 @@
       floaterStroke: 'rgba(17, 16, 16, 0.95)',
       floaterMain: '#F29A7A',
       floaterGold: '#F4CE74',
-      floaterHarmony: '#EBD09B'
+      floaterHarmony: '#EBD09B',
+      floaterHalo: 'rgba(14, 13, 12, 0.95)',
+      cardBg: '#181716',
+      cardBgEdge: '#111010',
+      cardInk: '#F0EAE0',
+      cardMuted: '#999288',
+      cardHairline: 'rgba(240, 234, 224, 0.16)',
+      cardHairlineStrong: 'rgba(240, 234, 224, 0.28)',
+      cardSub: 'rgba(17, 16, 16, 0.78)',
+      cardAccent: '#D16847',
+      cardGold: '#ECC46A'
     }
   };
   const THEME_ORDER = ['raw-linen', 'celadon-morning', 'kyoto-dusk', 'obsidian-ink'];
@@ -1649,6 +1759,10 @@
   const finalKintsugiEl = document.getElementById('final-kintsugi');
   const modalStatsEl = document.getElementById('modal-stats');
   const playAgainBtn = document.getElementById('play-again-btn');
+  const shareTextBtn = document.getElementById('share-text-btn');
+  const shareTextLabelEl = document.getElementById('share-text-label');
+  const shareCardBtn = document.getElementById('share-card-btn');
+  const shareCardLabelEl = document.getElementById('share-card-label');
   const dailyPillEl = document.getElementById('daily-pill');
   const gameoverEyebrowTextEl = document.getElementById('gameover-eyebrow-text');
   const gameoverMedalWrapEl = document.getElementById('gameover-medal-wrap');
@@ -2016,10 +2130,46 @@
       osc.start(now); osc.stop(now + 0.055);
     }
 
+    function cleanKiln() {
+      const c = ensure(); if (!c) return;
+      const now = c.currentTime + 0.04;
+      // Rich resonant ceramic singing-bowl grand chord for an empty-board Clean Kiln
+      const partials = [
+        [220.00, 0.068, 2.3],
+        [329.63, 0.056, 2.15],
+        [440.00, 0.050, 2.0],
+        [554.37, 0.036, 1.85],
+        [659.25, 0.032, 1.7],
+        [880.00, 0.022, 1.5],
+        [1318.5, 0.014, 1.25]
+      ];
+      for (const [freq, amp, dur] of partials) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0003, now + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(now); osc.stop(now + dur + 0.04);
+
+        const beat = c.createOscillator();
+        const bg = c.createGain();
+        beat.type = 'sine';
+        beat.frequency.setValueAtTime(freq * 1.003, now);
+        bg.gain.setValueAtTime(0.0001, now);
+        bg.gain.exponentialRampToValueAtTime(amp * 0.4, now + 0.09);
+        bg.gain.exponentialRampToValueAtTime(0.0003, now + dur * 0.92);
+        beat.connect(bg); bg.connect(c.destination);
+        beat.start(now); beat.stop(now + dur);
+      }
+    }
+
     return {
       isMuted: () => muted,
       toggle: () => setMuted(!muted),
-      pickup, hoverTick, place, clear, harmony, kintsugi, rotate, tokenEarn, gameOver, unlock, lockedTick
+      pickup, hoverTick, place, clear, harmony, kintsugi, cleanKiln, rotate, tokenEarn, gameOver, unlock, lockedTick
     };
   })();
 
@@ -2060,6 +2210,7 @@
   let particles = [];
   let floaters = [];
   let kilnWaveGlow = [];
+  let cleanKilnFlash = null;
   let lastClear = null;
   let lastHoverKey = '';
 
@@ -2627,8 +2778,13 @@
 
   function renderDragCanvas(piece) {
     const { rows, cols } = shapeBounds(piece.cells);
-    const w = Math.ceil(cols * cellPx + (cols - 1) * gapPx + 12);
-    const h = Math.ceil(rows * cellPx + (rows - 1) * gapPx + 14);
+    const padX = 18;
+    const padTop = 10;
+    const padBot = 28;
+    const pieceW = cols * cellPx + (cols - 1) * gapPx;
+    const pieceH = rows * cellPx + (rows - 1) * gapPx;
+    const w = Math.ceil(pieceW + padX * 2);
+    const h = Math.ceil(pieceH + padTop + padBot);
     dragCanvas.style.width = w + 'px';
     dragCanvas.style.height = h + 'px';
     dragCanvas.width = Math.round(w * dpr);
@@ -2636,12 +2792,29 @@
 
     dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     dctx.clearRect(0, 0, w, h);
+
+    // Lifted ambient drop shadow beneath the held stoneware piece
+    const tileR = Math.max(4.5, cellPx * 0.19);
+    dctx.save();
+    dctx.shadowColor = activeTheme.isDark ? 'rgba(0, 0, 0, 0.56)' : 'rgba(44, 34, 24, 0.28)';
+    dctx.shadowBlur = 16;
+    dctx.shadowOffsetX = 0;
+    dctx.shadowOffsetY = 10;
+    dctx.fillStyle = activeTheme.isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(44, 34, 24, 0.20)';
     for (const [r, c] of piece.cells) {
-      const tx = 6 + c * (cellPx + gapPx);
-      const ty = 4 + r * (cellPx + gapPx);
-      drawCeramicTile(dctx, tx, ty, cellPx, piece.glaze, piece.id + r * 7 + c * 13, { alpha: 0.96 });
+      const tx = padX + c * (cellPx + gapPx);
+      const ty = padTop + r * (cellPx + gapPx);
+      roundRectPath(dctx, tx + 1, ty + 1, cellPx - 2, cellPx - 2, tileR);
+      dctx.fill();
     }
-    return { w, h };
+    dctx.restore();
+
+    for (const [r, c] of piece.cells) {
+      const tx = padX + c * (cellPx + gapPx);
+      const ty = padTop + r * (cellPx + gapPx);
+      drawCeramicTile(dctx, tx, ty, cellPx, piece.glaze, piece.id + r * 7 + c * 13, { alpha: 0.98, noShadow: true });
+    }
+    return { w, h, centerX: padX + pieceW / 2, centerY: padTop + pieceH / 2 };
   }
 
   function computeSnap(piece, clientX, clientY, isTouch) {
@@ -2747,6 +2920,30 @@
         life: 0,
         maxLife: (intense ? 560 : 420) + Math.random() * 240,
         kind: i % 2 === 0 ? 'ember' : 'shard'
+      });
+    }
+  }
+
+  function spawnCleanKilnBurst() {
+    const cx = boardPx / 2;
+    const cy = boardPx / 2;
+    const colors = ['#F7DE98', '#DFAB44', '#FFF5D2', '#C85A3A', '#5C8A72', '#3B5F8A'];
+    for (let i = 0; i < 42; i++) {
+      const ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.22;
+      const spd = 1.8 + Math.random() * 4.4;
+      const isShard = i % 3 === 0;
+      particles.push({
+        x: cx + (Math.random() - 0.5) * boardPx * 0.34,
+        y: cy + (Math.random() - 0.5) * boardPx * 0.34,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.1,
+        size: isShard ? (3.2 + Math.random() * 3.2) : (2.0 + Math.random() * 2.4),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        color: colors[i % colors.length],
+        life: 0,
+        maxLife: 620 + Math.random() * 420,
+        kind: isShard ? 'shard' : 'spark'
       });
     }
   }
@@ -2996,9 +3193,26 @@
         else if (totalLines >= 4) subParts.push('GRAND KILN');
         if (streak >= 2) subParts.push(streak + '× STREAK');
       }
+      const isCleanKiln = board.every(row => row.every(cell => cell === null));
+      if (isCleanKiln) {
+        const cleanBonus = 500;
+        score += cleanBonus;
+        lastClear.cleanKiln = true;
+        lastClear.cleanBonus = cleanBonus;
+        cleanKilnFlash = { start: now, duration: 920 };
+        spawnCleanKilnBurst();
+        Sound.cleanKiln();
+      }
+
       const floaterKind = isKintsugiPayoff ? 'kintsugi2x' : isMultiKintsugi ? 'kintsugi' : anyPure ? 'pure' : anyHarmony ? 'harmony' : '';
       const floaterColor = (isKintsugiPayoff || isMultiKintsugi) ? activeTheme.floaterGold : activeTheme.floaterMain;
-      addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), floaterColor, floaterKind);
+      if (isCleanKiln) {
+        const clearY = Math.abs(originY - boardPx * 0.44) < 52 ? Math.min(boardPx - 44, boardPx * 0.64) : (originY - 8);
+        addFloater(originX, clearY, '+' + (placePts + clearPts), subParts.join(' · '), floaterColor, floaterKind);
+        addFloater(boardPx / 2, boardPx * 0.40, '+500', 'CLEAN KILN', activeTheme.floaterGold, 'cleanKiln');
+      } else {
+        addFloater(originX, originY - 8, '+' + (placePts + clearPts), subParts.join(' · '), floaterColor, floaterKind);
+      }
     } else {
       streak = 0;
     }
@@ -3173,6 +3387,7 @@
     particles = [];
     floaters = [];
     kilnWaveGlow = [];
+    cleanKilnFlash = null;
     dragCanvas.style.display = 'none';
     modalEl.classList.remove('open');
 
@@ -3197,8 +3412,17 @@
       startY: e.clientY,
       x: e.clientX,
       y: e.clientY,
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      vx: 0,
+      tilt: 0,
+      tiltVel: 0,
+      tx: 0,
+      ty: 0,
       w: dims.w,
       h: dims.h,
+      centerX: dims.centerX,
+      centerY: dims.centerY,
       moved: false,
       snap: null
     };
@@ -3208,14 +3432,26 @@
 
   function updateDragPosition(clientX, clientY) {
     if (!drag) return;
+    const now = performance.now();
+    const dtMs = Math.max(4, Math.min(60, now - drag.lastTime));
+    const instVx = (clientX - drag.lastX) / dtMs;
+    drag.vx = drag.vx * 0.55 + instVx * 0.45;
+    drag.lastX = clientX;
+    drag.lastTime = now;
+
     const isTouch = drag.pointerType === 'touch';
     const liftY = isTouch ? TOUCH_LIFT_Y : 0;
-    const tx = clientX - drag.w / 2;
-    const ty = clientY + liftY - drag.h / 2;
-    dragCanvas.style.transform = 'translate3d(' + tx + 'px, ' + ty + 'px, 0)';
+    drag.tx = clientX - drag.centerX;
+    drag.ty = clientY + liftY - drag.centerY;
     drag.snap = computeSnap(drag.piece, clientX, clientY, isTouch);
     hoverSnap = drag.snap;
     noteHoverCell(hoverSnap);
+    if (drag.snap) {
+      drag.tilt = 0;
+      drag.tiltVel = 0;
+      drag.vx = 0;
+    }
+    dragCanvas.style.transform = 'translate3d(' + drag.tx.toFixed(1) + 'px, ' + drag.ty.toFixed(1) + 'px, 0) rotate(' + drag.tilt.toFixed(2) + 'deg)';
   }
 
   function noteHoverCell(snap) {
@@ -3296,7 +3532,461 @@
   rotateBtn.addEventListener('click', triggerRotate);
   soundBtn.addEventListener('click', () => Sound.toggle());
   restartBtn.addEventListener('click', () => newGame());
+  function flashButtonLabel(btn, labelEl, tempText, origText) {
+    btn.classList.add('flashed');
+    labelEl.textContent = tempText;
+    clearTimeout(btn._flashTimer);
+    btn._flashTimer = setTimeout(() => {
+      btn.classList.remove('flashed');
+      labelEl.textContent = origText;
+    }, 1800);
+  }
+
+  function buildShareText() {
+    const medal = gameMode === 'daily' ? getMedalForScore(score) : null;
+    const header = gameMode === 'daily'
+      ? ('KILN · DAILY ' + todayLabel + (medal ? ' · ' + medal.name : ''))
+      : 'KILN · CLASSIC';
+    const statsParts = [
+      'Score ' + score.toLocaleString(),
+      'Lines ' + linesCleared,
+      'Streak ' + bestStreak + '×'
+    ];
+    if (kintsugiCount > 0) statsParts.push('Kintsugi ' + kintsugiCount);
+    const gridRows = board.map((row, r) =>
+      row.map((cell, c) => {
+        if (cell) return '■';
+        if (kintsugiSockets.has(r * GRID + c)) return '◈';
+        return '·';
+      }).join(' ')
+    ).join('\n');
+    return header + '\n' + statsParts.join(' · ') + '\n\n' + gridRows + '\n\nhttps://auggiepeery.github.io/kiln';
+  }
+
+  async function handleShareText() {
+    Sound.pickup();
+    const text = buildShareText();
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (_) {}
+    }
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copied = true;
+      } catch (_) {}
+    }
+    flashButtonLabel(shareTextBtn, shareTextLabelEl, 'Copied!', 'Share');
+  }
+
+  function drawCardMedalSeal(ctx, cx, cy, medal, theme) {
+    const colors = {
+      earthenware: { bg: 'rgba(200, 90, 58, 0.15)', border: 'rgba(200, 90, 58, 0.44)', fg: theme.cardAccent },
+      stoneware:   { bg: 'rgba(92, 138, 114, 0.16)', border: 'rgba(92, 138, 114, 0.46)', fg: theme.isDark ? '#8BC0A4' : '#4D7D64' },
+      porcelain:   { bg: 'rgba(59, 95, 138, 0.16)', border: 'rgba(59, 95, 138, 0.46)', fg: theme.isDark ? '#8EB4DF' : '#365C8A' },
+      master:      { bg: 'rgba(212, 154, 53, 0.20)', border: 'rgba(212, 154, 53, 0.52)', fg: theme.cardGold }
+    };
+    const st = colors[medal.id] || colors.earthenware;
+    const font = getComputedStyle(document.body).fontFamily;
+    ctx.save();
+    ctx.font = '700 18px ' + font;
+    ctx.letterSpacing = '0.16em';
+    const textW = ctx.measureText(medal.name).width;
+    const pillW = Math.ceil(textW + 64);
+    const pillH = 42;
+    const px = cx - pillW;
+    const py = cy - pillH / 2;
+
+    roundRectPath(ctx, px, py, pillW, pillH, 21);
+    ctx.fillStyle = st.bg;
+    ctx.fill();
+    ctx.strokeStyle = st.border;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Minimal geometric pottery seal emblem
+    const ix = px + 24;
+    const iy = cy;
+    ctx.strokeStyle = st.fg;
+    ctx.fillStyle = st.fg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(ix, iy, 9.5, 0, Math.PI * 2);
+    ctx.stroke();
+    if (medal.id === 'master') {
+      ctx.beginPath();
+      ctx.moveTo(ix, iy - 5.5);
+      ctx.lineTo(ix + 5.5, iy);
+      ctx.lineTo(ix, iy + 5.5);
+      ctx.lineTo(ix - 5.5, iy);
+      ctx.closePath();
+      ctx.fill();
+    } else if (medal.id === 'porcelain') {
+      ctx.beginPath();
+      ctx.arc(ix, iy, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(ix, iy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = st.fg;
+    ctx.fillText(medal.name, px + 44, cy + 1);
+    ctx.letterSpacing = '0px';
+    ctx.restore();
+  }
+
+  function renderKilnCardCanvas() {
+    const W = 1080;
+    const H = 1350;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    const t = activeTheme;
+    const font = getComputedStyle(document.body).fontFamily;
+
+    // 1. Archival gallery paper / stoneware backdrop
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.18, 60, W * 0.5, H * 0.5, W * 0.95);
+    bgGrad.addColorStop(0, t.cardBg);
+    bgGrad.addColorStop(1, t.cardBgEdge);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle procedural washi / stoneware mineral grain
+    let gs = 42019;
+    const gNext = () => { gs = (gs * 1664525 + 1013904223) >>> 0; return gs / 4294967296; };
+    for (let i = 0; i < 4200; i++) {
+      const gx = gNext() * W;
+      const gy = gNext() * H;
+      const gr = 0.5 + gNext() * 1.1;
+      const light = gNext() > 0.52;
+      ctx.fillStyle = t.isDark
+        ? (light ? 'rgba(255, 248, 236, 0.028)' : 'rgba(0, 0, 0, 0.06)')
+        : (light ? 'rgba(255, 252, 246, 0.08)' : 'rgba(44, 34, 24, 0.026)');
+      ctx.fillRect(gx, gy, gr, gr);
+    }
+
+    // 2. Double-hairline Kyoto exhibition print frame
+    const outerM = 42;
+    const innerM = 58;
+    ctx.strokeStyle = t.cardHairlineStrong;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(outerM, outerM, W - outerM * 2, H - outerM * 2);
+
+    ctx.strokeStyle = t.cardHairline;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(innerM, innerM, W - innerM * 2, H - innerM * 2);
+
+    // Subtle corner registration ticks inside inner frame
+    const tick = 14;
+    ctx.strokeStyle = t.cardAccent;
+    ctx.lineWidth = 1.8;
+    const corners = [
+      [innerM, innerM, 1, 1],
+      [W - innerM, innerM, -1, 1],
+      [innerM, H - innerM, 1, -1],
+      [W - innerM, H - innerM, -1, -1]
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * tick);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * tick, cy);
+      ctx.stroke();
+    }
+
+    // 3. Top Header Bar (y = 104..192)
+    const leftX = 96;
+    const rightX = W - 96;
+    const headY = 144;
+
+    // Embossed geometric KILN arch stamp
+    ctx.save();
+    ctx.translate(leftX, headY - 26);
+    roundRectPath(ctx, 0, 0, 52, 52, 13);
+    ctx.fillStyle = t.isDark ? 'rgba(210, 105, 72, 0.16)' : 'rgba(200, 90, 58, 0.12)';
+    ctx.fill();
+    ctx.strokeStyle = t.cardAccent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(13, 38);
+    ctx.lineTo(13, 24.5);
+    ctx.arc(26, 24.5, 13, Math.PI, 0, false);
+    ctx.lineTo(39, 38);
+    ctx.closePath();
+    ctx.strokeStyle = t.cardAccent;
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(26, 28.5, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = t.cardAccent;
+    ctx.fill();
+    ctx.restore();
+
+    // KILN wordmark
+    ctx.save();
+    ctx.font = '700 42px ' + font;
+    ctx.letterSpacing = '0.24em';
+    ctx.fillStyle = t.cardInk;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('KILN', leftX + 70, headY + 2);
+    ctx.letterSpacing = '0px';
+    ctx.restore();
+
+    // Right side: Mode label + optional Kyoto Craft Medal Seal
+    const medal = gameMode === 'daily' ? getMedalForScore(score) : null;
+    const modeTag = gameMode === 'daily' ? ('DAILY KILN · ' + todayLabel) : 'CLASSIC STUDIO';
+    ctx.save();
+    ctx.font = '700 18px ' + font;
+    ctx.letterSpacing = '0.18em';
+    ctx.fillStyle = t.cardMuted;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(modeTag, rightX, medal ? (headY - 18) : (headY + 1));
+    ctx.letterSpacing = '0px';
+    ctx.restore();
+
+    if (medal) {
+      drawCardMedalSeal(ctx, rightX, headY + 20, medal, t);
+    }
+
+    // Horizontal rule below header
+    ctx.strokeStyle = t.cardHairline;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(leftX, 208);
+    ctx.lineTo(rightX, 208);
+    ctx.stroke();
+
+    // 4. Centerpiece: Mini 8x8 Ceramic Stoneware Mosaic (540x540 centered)
+    const mosaicSize = 540;
+    const mx = (W - mosaicSize) / 2;
+    const my = 246;
+    const mPad = 14;
+    const mGap = 7;
+    const mCell = (mosaicSize - mPad * 2 - mGap * (GRID - 1)) / GRID;
+    const mSockR = Math.max(5, mCell * 0.17);
+
+    // Outer tray drop shadow & carved stoneware well
+    ctx.save();
+    ctx.shadowColor = t.isDark ? 'rgba(0, 0, 0, 0.50)' : 'rgba(44, 34, 24, 0.16)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 14;
+    roundRectPath(ctx, mx, my, mosaicSize, mosaicSize, 26);
+    ctx.fillStyle = t.boardBg;
+    ctx.fill();
+    ctx.restore();
+
+    roundRectPath(ctx, mx, my, mosaicSize, mosaicSize, 26);
+    ctx.strokeStyle = t.cardHairlineStrong;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Render all 64 sockets, armed Kintsugi sockets, and real procedural ceramic tiles
+    for (let r = 0; r < GRID; r++) {
+      for (let col = 0; col < GRID; col++) {
+        const cx = mx + mPad + col * (mCell + mGap);
+        const cy = my + mPad + r * (mCell + mGap);
+        const kSock = kintsugiSockets.get(r * GRID + col);
+
+        roundRectPath(ctx, cx, cy, mCell, mCell, mSockR);
+        ctx.fillStyle = t.socketBg;
+        ctx.fill();
+
+        // Carved inner top shadow
+        ctx.save();
+        roundRectPath(ctx, cx, cy, mCell, mCell, mSockR);
+        ctx.clip();
+        const tb = ctx.createLinearGradient(0, cy, 0, cy + mCell * 0.22);
+        tb.addColorStop(0, t.topBevel);
+        tb.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = tb;
+        ctx.fillRect(cx, cy, mCell, mCell * 0.22);
+        if (kSock) {
+          ctx.fillStyle = 'rgba(222, 174, 72, 0.16)';
+          ctx.fillRect(cx, cy, mCell, mCell);
+          ctx.strokeStyle = 'rgba(214, 166, 68, 0.85)';
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx + mCell * 0.72, cy + 2);
+          ctx.lineTo(cx + mCell * 0.80, cy + mCell * 0.18);
+          ctx.lineTo(cx + mCell - 2, cy + mCell * 0.27);
+          ctx.moveTo(cx + 2, cy + mCell * 0.73);
+          ctx.lineTo(cx + mCell * 0.18, cy + mCell * 0.82);
+          ctx.lineTo(cx + mCell * 0.27, cy + mCell - 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        if (kSock) {
+          roundRectPath(ctx, cx + 1, cy + 1, mCell - 2, mCell - 2, Math.max(4, mSockR - 0.6));
+          ctx.strokeStyle = 'rgba(214, 166, 68, 0.86)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        const cell = board[r][col];
+        if (cell) {
+          drawCeramicTile(ctx, cx, cy, mCell, cell.glaze, cell.id);
+          if (kSock) {
+            roundRectPath(ctx, cx + 1, cy + 1, mCell - 2, mCell - 2, Math.max(5, mCell * 0.19));
+            ctx.strokeStyle = 'rgba(226, 178, 76, 0.9)';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // 5. Editorial Score Block (y = 824..1010)
+    const isNewBest = score > 0 && score >= bestScore;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.font = '700 18px ' + font;
+    ctx.letterSpacing = '0.24em';
+    ctx.fillStyle = t.cardMuted;
+    ctx.fillText('FINAL SCORE', W / 2, 838);
+    ctx.letterSpacing = '0px';
+
+    ctx.font = '700 108px ' + font;
+    ctx.fillStyle = t.cardInk;
+    ctx.fillText(score.toLocaleString(), W / 2, 922);
+
+    if (isNewBest) {
+      const nbW = 166;
+      const nbH = 34;
+      roundRectPath(ctx, W / 2 - nbW / 2, 980, nbW, nbH, 17);
+      ctx.fillStyle = 'rgba(200, 90, 58, 0.15)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(200, 90, 58, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.font = '700 15px ' + font;
+      ctx.letterSpacing = '0.18em';
+      ctx.fillStyle = t.cardAccent;
+      ctx.fillText('NEW BEST', W / 2, 998);
+      ctx.letterSpacing = '0px';
+    }
+    ctx.restore();
+
+    // 6. 4-Column Stat Strip (y = 1044..1168)
+    const stripX = leftX;
+    const stripW = rightX - leftX;
+    const stripY = 1044;
+    const stripH = 124;
+
+    roundRectPath(ctx, stripX, stripY, stripW, stripH, 20);
+    ctx.fillStyle = t.cardSub;
+    ctx.fill();
+    ctx.strokeStyle = t.cardHairline;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    const stats = [
+      { lbl: 'BEST',     val: bestScore.toLocaleString(), gold: false },
+      { lbl: 'LINES',    val: String(linesCleared),       gold: false },
+      { lbl: 'STREAK',   val: bestStreak + '×',           gold: false },
+      { lbl: 'KINTSUGI', val: String(kintsugiCount),      gold: kintsugiCount > 0 }
+    ];
+    const colW = stripW / 4;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    stats.forEach((st, idx) => {
+      const sx = stripX + colW * (idx + 0.5);
+      if (idx > 0) {
+        ctx.strokeStyle = t.cardHairline;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(stripX + colW * idx, stripY + 26);
+        ctx.lineTo(stripX + colW * idx, stripY + stripH - 26);
+        ctx.stroke();
+      }
+      ctx.font = '700 38px ' + font;
+      ctx.fillStyle = st.gold ? t.cardGold : t.cardInk;
+      ctx.fillText(st.val, sx, stripY + 48);
+
+      ctx.font = '700 15px ' + font;
+      ctx.letterSpacing = '0.18em';
+      ctx.fillStyle = t.cardMuted;
+      ctx.fillText(st.lbl, sx, stripY + 90);
+      ctx.letterSpacing = '0px';
+    });
+    ctx.restore();
+
+    // 7. Editorial Print Footer (tucked cleanly inside inner frame: y = 1236, innerM bottom = 1292)
+    ctx.save();
+    ctx.font = '600 18px ' + font;
+    ctx.letterSpacing = '0.10em';
+    ctx.fillStyle = t.cardMuted;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('auggiepeery.github.io/kiln', leftX, 1236);
+
+    ctx.font = '700 16px ' + font;
+    ctx.letterSpacing = '0.18em';
+    ctx.textAlign = 'right';
+    ctx.fillText(t.name.toUpperCase() + ' EDITION', rightX, 1236);
+    ctx.letterSpacing = '0px';
+    ctx.restore();
+
+    return c;
+  }
+
+  async function handleShareCard() {
+    Sound.pickup();
+    const cardCanvas = renderKilnCardCanvas();
+    const filename = 'kiln-' + gameMode + '-' + score + '.png';
+    const blob = await new Promise((resolve) => cardCanvas.toBlob(resolve, 'image/png'));
+    if (!blob) return;
+
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'KILN' });
+        flashButtonLabel(shareCardBtn, shareCardLabelEl, 'Saved!', 'Card');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    flashButtonLabel(shareCardBtn, shareCardLabelEl, 'Saved!', 'Card');
+  }
+
+  window.__renderKilnCardDataUrl = () => renderKilnCardCanvas().toDataURL('image/png');
+
   playAgainBtn.addEventListener('click', () => newGame());
+  shareTextBtn.addEventListener('click', handleShareText);
+  shareCardBtn.addEventListener('click', handleShareCard);
   studioBtn.addEventListener('click', openStudioSheet);
   studioCloseXBtn.addEventListener('click', closeStudioSheet);
   studioDoneBtn.addEventListener('click', closeStudioSheet);
@@ -3361,6 +4051,22 @@
   function drawFrame(now) {
     const dt = Math.min(40, now - lastFrame);
     lastFrame = now;
+
+    // Spring-damped horizontal velocity tilt while dragging
+    if (drag && drag.moved) {
+      const step = dt / 16.67;
+      drag.vx *= Math.pow(0.82, step);
+      const targetTilt = drag.snap ? 0 : Math.max(-4, Math.min(4, drag.vx * 3.8));
+      const stiff = drag.snap ? 0.38 : 0.18;
+      const damp = drag.snap ? 0.60 : 0.74;
+      drag.tiltVel = (drag.tiltVel + (targetTilt - drag.tilt) * stiff) * damp;
+      drag.tilt += drag.tiltVel;
+      if (Math.abs(drag.tilt) < 0.02 && Math.abs(drag.tiltVel) < 0.02) {
+        drag.tilt = 0;
+        drag.tiltVel = 0;
+      }
+      dragCanvas.style.transform = 'translate3d(' + drag.tx.toFixed(1) + 'px, ' + drag.ty.toFixed(1) + 'px, 0) rotate(' + drag.tilt.toFixed(2) + 'deg)';
+    }
 
     if (displayScore < score) {
       const diff = score - displayScore;
@@ -3430,17 +4136,21 @@
         bctx.lineTo(cr.x + cr.size, cr.y + cr.size - 0.6);
         bctx.stroke();
 
-        // Armed Kintsugi socket: inlaid warm-gold hairline rim + subtle corner fracture accent
+        // Armed Kintsugi socket: inlaid warm-gold hairline rim + ~4s slow breathing corner fracture seams
         if (kSock) {
-          const shimmer = 0.5 + 0.5 * Math.sin(now * 0.0032 + kSock.seed);
-          const goldFillA = isHot ? (0.24 + pulse * 0.18) : (0.09 + shimmer * 0.05);
+          const breathWave = 0.5 + 0.5 * Math.sin(now * (Math.PI * 2 / 4000) + kSock.seed);
+          const breath = 0.65 + 0.35 * breathWave; // 0.65 -> 1.0 -> 0.65 over 4s
+          const goldFillA = isHot ? (0.24 + pulse * 0.18) : (0.07 + breath * 0.07);
           bctx.fillStyle = 'rgba(222, 174, 72, ' + goldFillA.toFixed(3) + ')';
           bctx.fillRect(cr.x, cr.y, cr.size, cr.size);
 
-          // Delicate corner gold fracture accents
+          // Delicate corner gold fracture accents with whisper-subtle golden breath glow
           const cs = cr.size;
-          bctx.strokeStyle = isHot ? 'rgba(245, 210, 123, 0.92)' : ('rgba(207, 160, 66, ' + (0.58 + shimmer * 0.26).toFixed(3) + ')');
-          bctx.lineWidth = isHot ? 1.5 : 1.15;
+          bctx.save();
+          bctx.shadowColor = 'rgba(236, 190, 88, ' + (isHot ? 0.85 : (0.35 + breath * 0.42)).toFixed(3) + ')';
+          bctx.shadowBlur = isHot ? 6 : (2 + breath * 3.5);
+          bctx.strokeStyle = isHot ? 'rgba(245, 210, 123, 0.95)' : ('rgba(214, 166, 68, ' + breath.toFixed(3) + ')');
+          bctx.lineWidth = isHot ? 1.55 : 1.25;
           bctx.lineCap = 'round';
           bctx.lineJoin = 'round';
           bctx.beginPath();
@@ -3451,17 +4161,19 @@
           bctx.lineTo(cr.x + cs * 0.18, cr.y + cs * 0.83);
           bctx.lineTo(cr.x + cs * 0.27, cr.y + cs - 1.5);
           bctx.stroke();
+          bctx.restore();
         }
         bctx.restore();
 
         if (kSock) {
-          const shimmer = 0.5 + 0.5 * Math.sin(now * 0.0032 + kSock.seed);
+          const breathWave = 0.5 + 0.5 * Math.sin(now * (Math.PI * 2 / 4000) + kSock.seed);
+          const breath = 0.65 + 0.35 * breathWave;
           bctx.save();
           roundRectPath(bctx, cr.x + 0.9, cr.y + 0.9, cr.size - 1.8, cr.size - 1.8, Math.max(3, sockRadius - 0.6));
           bctx.strokeStyle = isHot
             ? ('rgba(245, 210, 123, ' + (0.78 + pulse * 0.22).toFixed(3) + ')')
-            : ('rgba(207, 160, 66, ' + (0.64 + shimmer * 0.26).toFixed(3) + ')');
-          bctx.lineWidth = isHot ? 2.1 : 1.45;
+            : ('rgba(212, 164, 66, ' + (0.58 + breath * 0.34).toFixed(3) + ')');
+          bctx.lineWidth = isHot ? 2.1 : 1.5;
           bctx.stroke();
           bctx.restore();
         }
@@ -3666,10 +4378,16 @@
         const cr = cellRect(r, c);
         const age = now - cell.placedAt;
         let scale = 1;
-        if (age < 170) {
-          const p = age / 170;
-          scale = 0.88 + 0.16 * Math.sin(p * Math.PI * 0.85) + 0.12 * p;
-          if (p > 0.7) scale = 1 + (1 - p) * 0.08;
+        if (age < 155) {
+          // Grounded stoneware micro-settle compression: 1.04 -> 0.97 -> 1.0
+          if (age < 45) {
+            const p = age / 45;
+            scale = 1.04 - 0.07 * p;
+          } else {
+            const p = (age - 45) / 110;
+            const easeOut = 1 - Math.pow(1 - p, 3);
+            scale = 0.97 + 0.03 * easeOut;
+          }
         }
         const isHot = hotRows.has(r) || hotCols.has(c);
         const kSock = kintsugiSockets.get(r * GRID + c);
@@ -3678,7 +4396,7 @@
           glow: isHot ? (kSock ? (0.42 + pulse * 0.32) : (0.28 + pulse * 0.24)) : 0
         });
         if (kSock) {
-          const shimmer = 0.5 + 0.5 * Math.sin(now * 0.0032 + kSock.seed);
+          const shimmer = 0.5 + 0.5 * Math.sin(now * (Math.PI * 2 / 4000) + kSock.seed);
           const rr = Math.max(4.5, cr.size * 0.19);
           bctx.save();
           roundRectPath(bctx, cr.x + 0.6, cr.y + 0.6, cr.size - 1.2, cr.size - 1.2, rr);
@@ -3762,6 +4480,24 @@
       bctx.restore();
     }
 
+    if (cleanKilnFlash) {
+      const ct = (now - cleanKilnFlash.start) / cleanKilnFlash.duration;
+      if (ct >= 1) {
+        cleanKilnFlash = null;
+      } else {
+        const waveA = Math.sin(ct * Math.PI);
+        bctx.save();
+        const rad = bctx.createRadialGradient(boardPx / 2, boardPx / 2, boardPx * 0.05, boardPx / 2, boardPx / 2, boardPx * 0.72);
+        rad.addColorStop(0, 'rgba(248, 224, 152, ' + (waveA * 0.44).toFixed(3) + ')');
+        rad.addColorStop(0.65, 'rgba(222, 174, 72, ' + (waveA * 0.24).toFixed(3) + ')');
+        rad.addColorStop(1, 'rgba(222, 174, 72, 0)');
+        bctx.fillStyle = rad;
+        bctx.fillRect(0, 0, boardPx, boardPx);
+        bctx.restore();
+      }
+    }
+
+    const bodyFont = getComputedStyle(document.body).fontFamily;
     for (let i = floaters.length - 1; i >= 0; i--) {
       const f = floaters[i];
       const t = (now - f.start) / f.duration;
@@ -3774,50 +4510,43 @@
       bctx.globalAlpha = alpha;
       bctx.textAlign = 'center';
       bctx.textBaseline = 'middle';
+      bctx.lineJoin = 'round';
+      bctx.shadowColor = activeTheme.floaterHalo;
+      bctx.shadowBlur = 11;
+      bctx.shadowOffsetX = 0;
+      bctx.shadowOffsetY = 0;
 
-      bctx.font = '700 22px ' + getComputedStyle(document.body).fontFamily;
-      bctx.lineWidth = 5;
+      const isGrand = f.kind === 'cleanKiln';
+      bctx.font = (isGrand ? '700 26px ' : '700 23px ') + bodyFont;
+      bctx.lineWidth = isGrand ? 6 : 5.5;
       bctx.strokeStyle = activeTheme.floaterStroke;
       bctx.strokeText(f.text, f.x, y);
       bctx.fillStyle = f.color;
       bctx.fillText(f.text, f.x, y);
 
       if (f.sub) {
-        const special = f.kind === 'harmony' || f.kind === 'pure' || f.kind === 'kintsugi' || f.kind === 'kintsugi2x';
-        bctx.font = (special ? '700 11px ' : '700 10.5px ') + getComputedStyle(document.body).fontFamily;
-        if (special) {
-          const label = f.kind === 'kintsugi2x' ? '2× KINTSUGI'
-            : f.kind === 'kintsugi' ? 'KINTSUGI'
-            : f.kind === 'pure' ? 'PURE GLAZE'
-            : 'HARMONY';
-          const rest = f.sub.startsWith(label) ? f.sub.slice(label.length) : '';
-          bctx.font = '700 22px ' + getComputedStyle(document.body).fontFamily;
-          const scoreW = bctx.measureText(f.text).width;
-          bctx.font = '700 10.5px ' + getComputedStyle(document.body).fontFamily;
-          const labW = bctx.measureText(label).width;
-          let lx = f.x + scoreW / 2 + 10 + labW / 2;
-          if (lx + labW / 2 > boardPx - 8) lx = f.x - scoreW / 2 - 10 - labW / 2;
-          lx = Math.max(labW / 2 + 8, lx);
-          bctx.letterSpacing = '0.12em';
-          bctx.lineWidth = 4;
-          bctx.strokeStyle = activeTheme.floaterStroke;
-          bctx.strokeText(label, lx, y + 1);
-          bctx.fillStyle = (f.kind === 'pure' || f.kind === 'kintsugi' || f.kind === 'kintsugi2x') ? activeTheme.floaterGold : activeTheme.floaterHarmony;
-          bctx.fillText(label, lx, y + 1);
-          bctx.letterSpacing = '0px';
-          if (rest.replace(/^[ ·]+/, '')) {
-            const tail = rest.replace(/^[ ·]+/, '');
-            bctx.strokeText(tail, f.x, y + 18);
-            bctx.fillStyle = activeTheme.floaterGold;
-            bctx.fillText(tail, f.x, y + 18);
-          }
-        } else {
-          bctx.lineWidth = 4;
-          bctx.strokeStyle = activeTheme.floaterStroke;
-          bctx.strokeText(f.sub, f.x, y + 18);
+        const subColor = (f.kind === 'harmony') ? activeTheme.floaterHarmony : activeTheme.floaterGold;
+        const parts = f.sub.split(' · ').filter(Boolean);
+        const primaryLine = parts.length > 1 && f.sub.length > 15 ? parts[0] : f.sub;
+        const secondaryLine = parts.length > 1 && f.sub.length > 15 ? parts.slice(1).join(' · ') : '';
+
+        bctx.font = (isGrand ? '700 11.5px ' : '700 10.5px ') + bodyFont;
+        bctx.letterSpacing = '0.14em';
+        bctx.lineWidth = 4.6;
+        bctx.strokeStyle = activeTheme.floaterStroke;
+        bctx.strokeText(primaryLine, f.x, y + (isGrand ? 22 : 19));
+        bctx.fillStyle = subColor;
+        bctx.fillText(primaryLine, f.x, y + (isGrand ? 22 : 19));
+
+        if (secondaryLine) {
+          bctx.font = '700 9.5px ' + bodyFont;
+          bctx.letterSpacing = '0.13em';
+          bctx.lineWidth = 4.2;
+          bctx.strokeText(secondaryLine, f.x, y + (isGrand ? 36 : 33));
           bctx.fillStyle = activeTheme.floaterGold;
-          bctx.fillText(f.sub, f.x, y + 18);
+          bctx.fillText(secondaryLine, f.x, y + (isGrand ? 36 : 33));
         }
+        bctx.letterSpacing = '0px';
       }
       bctx.restore();
     }
@@ -3941,6 +4670,19 @@
       renderStudioSheet();
     },
     triggerUnlockToastForTest: (id) => enqueueUnlockToast(id),
+    renderCardDataUrl: () => renderKilnCardCanvas().toDataURL('image/png'),
+    setStatsForTest: (cfg) => {
+      if (!cfg) return;
+      if (typeof cfg.linesCleared === 'number') linesCleared = cfg.linesCleared;
+      if (typeof cfg.bestStreak === 'number') bestStreak = cfg.bestStreak;
+      if (typeof cfg.kintsugiCount === 'number') kintsugiCount = cfg.kintsugiCount;
+      updateHUD();
+    },
+    addKintsugiSocketForTest: (r, c) => {
+      kintsugiSockets.set(r * GRID + c, { r, c, seed: nextTileId++ });
+    },
+    renderAllTraySlots: () => renderAllTraySlots(),
+    getDragState: () => drag ? { tilt: drag.tilt, moved: drag.moved, snapped: !!drag.snap } : null,
     newGame: () => newGame()
   };
 
