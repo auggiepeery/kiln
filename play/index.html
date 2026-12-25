@@ -1824,6 +1824,43 @@
     transform: translateX(12px);
   }
 
+  /* Round 16: dark-palette contrast polish (Kyoto Dusk / Obsidian Ink only; light palettes untouched) */
+  :root[data-theme="kyoto-dusk"] .studio-archive-link,
+  :root[data-theme="obsidian-ink"] .studio-archive-link {
+    color: var(--ink-soft);
+  }
+  :root[data-theme="kyoto-dusk"] .daily-streak-pill:not(.lit),
+  :root[data-theme="obsidian-ink"] .daily-streak-pill:not(.lit) {
+    border-color: var(--hairline-strong);
+    color: var(--ink-soft);
+  }
+  :root[data-theme="kyoto-dusk"] .seal-card:not(.earned) .seal-goal,
+  :root[data-theme="obsidian-ink"] .seal-card:not(.earned) .seal-goal,
+  :root[data-theme="kyoto-dusk"] .seal-card:not(.earned) .seal-name,
+  :root[data-theme="obsidian-ink"] .seal-card:not(.earned) .seal-name {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+  :root[data-theme="kyoto-dusk"] .seal-card:not(.earned) .seal-chop,
+  :root[data-theme="obsidian-ink"] .seal-card:not(.earned) .seal-chop {
+    color: var(--ink-soft);
+    opacity: 0.62;
+  }
+  :root[data-theme="kyoto-dusk"] .hearth-switch:not([aria-checked="true"]) .hearth-track,
+  :root[data-theme="obsidian-ink"] .hearth-switch:not([aria-checked="true"]) .hearth-track {
+    background: rgba(237, 230, 220, 0.26);
+    box-shadow: inset 0 0 0 1px rgba(237, 230, 220, 0.22);
+  }
+  :root[data-theme="kyoto-dusk"] .hearth-switch:not([aria-checked="true"]),
+  :root[data-theme="obsidian-ink"] .hearth-switch:not([aria-checked="true"]) {
+    border-color: var(--hairline-strong);
+    color: var(--ink-soft);
+  }
+  :root[data-theme="kyoto-dusk"] .rotate-btn,
+  :root[data-theme="obsidian-ink"] .rotate-btn {
+    border-color: var(--hairline-strong);
+  }
+
   /* ── Round 12: Kiln Cooling exhale ── */
   .tray.kiln-cooling .tray-slot canvas {
     opacity: 0.26 !important;
@@ -3268,6 +3305,26 @@
       });
     }
 
+    // Round 16: whisper-soft high ceramic tick confirming audio is on.
+    let confirmTickCount = 0;
+    function confirmTick() {
+      const c = ensure();
+      if (!c) return;
+      confirmTickCount++;
+      const now = c.currentTime + 0.005;
+      [[2489, 0.030, 0.16], [4978, 0.009, 0.07], [6640, 0.004, 0.045]].forEach(([f, peak, dur]) => {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(peak, now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(now); o.stop(now + dur + 0.02);
+      });
+    }
+
     function newBest() {
       const c = ensure(); if (!c) return;
       const now = c.currentTime + 0.01;
@@ -3302,7 +3359,7 @@
       pickup, hoverTick, place, clear, harmony,
       getGlazeTimbre: () => GLAZE_TIMBRE.map(t => Object.assign({}, t)),
       getTimbreLog: () => timbreLog.map(e => Object.assign({}, e)),
-      previewGlazeTimbre: (kind, glaze) => { if (kind === 'place') place(glaze); else harmony(kind === 'pure', glaze); return timbreLog[timbreLog.length - 1]; }, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest, brushSweep, trayDeal
+      previewGlazeTimbre: (kind, glaze) => { if (kind === 'place') place(glaze); else harmony(kind === 'pure', glaze); return timbreLog[timbreLog.length - 1]; }, kintsugi, cleanKiln, kilnSaved, zenBreath, rotate, tokenEarn, gameOver, unlock, lockedTick, kilnCooling, newBest, brushSweep, trayDeal, confirmTick, getConfirmTickCount: () => confirmTickCount
     };
   })();
 
@@ -3418,7 +3475,9 @@
     if (toggleEl) {
       toggleEl.addEventListener('click', () => {
         setEnabled(!enabled);
-        if (!enabled || Sound.isMuted()) Sound.hoverTick();
+        // Round 16: turning the hearth ON while sound is on gets the same soft ceramic confirmation tick.
+        if (enabled && !Sound.isMuted()) Sound.confirmTick();
+        else if (!enabled || Sound.isMuted()) Sound.hoverTick();
       });
     }
 
@@ -5949,7 +6008,7 @@
   });
 
   rotateBtn.addEventListener('click', triggerRotate);
-  soundBtn.addEventListener('click', () => { Sound.toggle(); Hearth.sync(0.35); });
+  soundBtn.addEventListener('click', () => { const wasMuted = Sound.isMuted(); Sound.toggle(); Hearth.sync(0.35); if (wasMuted && !Sound.isMuted()) Sound.confirmTick(); });
   restartBtn.addEventListener('click', () => requestFreshRun());
   function flashButtonLabel(btn, labelEl, tempText, origText) {
     btn.classList.add('flashed');
@@ -7356,6 +7415,7 @@
 
   window.__KILN__ = {
     getGlazeTimbre: () => Sound.getGlazeTimbre(),
+    getConfirmTickCount: () => Sound.getConfirmTickCount(),
     getTimbreLog: () => Sound.getTimbreLog(),
     previewGlazeTimbre: (kind, glaze) => Sound.previewGlazeTimbre(kind, glaze),
     getState: () => ({

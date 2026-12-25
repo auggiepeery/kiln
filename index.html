@@ -4,6 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F4EFE6">
+<script>
+  /* Round 16: harmonize the Archive with the Studio Palette chosen in /play/ (key kiln_theme_v1).
+     Runs before first paint so returning dusk/obsidian players never see a linen flash.
+     Raw Linen / first visit leaves the document untouched. */
+  (function () {
+    try {
+      var t = localStorage.getItem('kiln_theme_v1');
+      if (t === 'celadon-morning' || t === 'kyoto-dusk' || t === 'obsidian-ink') {
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = { 'celadon-morning': '#ECF1EB', 'kyoto-dusk': '#2A2521', 'obsidian-ink': '#181716' }[t];
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', meta);
+      }
+    } catch (_) {}
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="KILN — Kyoto Ceramic Archive. Clay, heat, and quiet geometry in an interactive stoneware tessellation study.">
@@ -31,8 +47,108 @@
     --board-inset-top: rgba(62, 48, 34, 0.26);
     --board-inset-line: rgba(58, 44, 32, 0.16);
     --board-inset-bot: rgba(255, 252, 245, 0.84);
+    /* Round 16 palette aliases (named for the Studio Palette contract) */
+    --bg: var(--linen);
+    --surface: var(--cream);
+    --border: var(--hairline);
+    --accent: var(--terracotta);
+    --topbar-bg: rgba(244, 239, 230, 0.88);
+    --card-inset: rgba(255, 253, 248, 0.9);
+    --card-shadow: rgba(44, 38, 33, 0.28);
+    --reg-mark: rgba(200, 90, 58, 0.36);
+    --well-inset: rgba(62, 48, 34, 0.20);
+    --well-line: rgba(58, 44, 32, 0.11);
+    --grain-opacity: 0.36;
+    --grain-blend: multiply;
     --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
     --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  /* Round 16: Studio Palette harmony — values mirror /play/ theme tokens exactly. */
+  :root[data-theme="celadon-morning"] {
+    --linen: #ECF1EB;
+    --linen-light: #F3F7F2;
+    --linen-edge: #DEE6DD;
+    --stoneware: #DCE4DA;
+    --socket: #D0DACD;
+    --cream: #F7FAF6;
+    --ink: #232B25;
+    --ink-soft: #4A5A4E;
+    --muted: #6F7F73;
+    --terracotta: #BE583B;
+    --terracotta-dark: #9F452C;
+    --ochre: #C89232;
+    --gold-ink: #8A6216;
+    --hairline: rgba(35, 43, 37, 0.11);
+    --hairline-strong: rgba(35, 43, 37, 0.22);
+    --board-inset-top: rgba(38, 54, 42, 0.24);
+    --board-inset-line: rgba(38, 54, 42, 0.16);
+    --board-inset-bot: rgba(250, 254, 249, 0.86);
+    --topbar-bg: rgba(236, 241, 235, 0.88);
+    --card-inset: rgba(250, 253, 249, 0.9);
+    --card-shadow: rgba(28, 38, 30, 0.26);
+    --well-inset: rgba(38, 54, 42, 0.18);
+    --well-line: rgba(38, 54, 42, 0.11);
+  }
+
+  :root[data-theme="kyoto-dusk"] {
+    --linen: #2A2521;
+    --linen-light: #332D28;
+    --linen-edge: #211D19;
+    --stoneware: #211D19;
+    --socket: #2B2621;
+    --cream: #332D28;
+    --ink: #EDE6DC;
+    --ink-soft: #C2B8AA;
+    --muted: #A3988B;
+    --terracotta: #D26948;
+    --terracotta-dark: #E2856A;
+    --ochre: #D9AE59;
+    --gold-ink: #E5BC68;
+    --hairline: rgba(237, 230, 220, 0.12);
+    --hairline-strong: rgba(237, 230, 220, 0.24);
+    --board-inset-top: rgba(8, 6, 4, 0.62);
+    --board-inset-line: rgba(8, 6, 4, 0.44);
+    --board-inset-bot: rgba(237, 230, 220, 0.10);
+    --topbar-bg: rgba(42, 37, 33, 0.86);
+    --card-inset: rgba(255, 246, 232, 0.06);
+    --card-shadow: rgba(0, 0, 0, 0.55);
+    --reg-mark: rgba(224, 122, 88, 0.55);
+    --well-inset: rgba(8, 6, 4, 0.45);
+    --well-line: rgba(237, 230, 220, 0.08);
+    --grain-opacity: 0.26;
+    --grain-blend: soft-light;
+    color-scheme: dark;
+  }
+
+  :root[data-theme="obsidian-ink"] {
+    --linen: #181716;
+    --linen-light: #201E1D;
+    --linen-edge: #111010;
+    --stoneware: #111010;
+    --socket: #1B1A19;
+    --cream: #201E1D;
+    --ink: #F0EAE0;
+    --ink-soft: #C2BAB0;
+    --muted: #9E968C;
+    --terracotta: #D16847;
+    --terracotta-dark: #E2825F;
+    --ochre: #E2B657;
+    --gold-ink: #ECC46A;
+    --hairline: rgba(240, 234, 224, 0.12);
+    --hairline-strong: rgba(240, 234, 224, 0.24);
+    --board-inset-top: rgba(0, 0, 0, 0.72);
+    --board-inset-line: rgba(0, 0, 0, 0.54);
+    --board-inset-bot: rgba(240, 234, 224, 0.09);
+    --topbar-bg: rgba(24, 23, 22, 0.86);
+    --card-inset: rgba(255, 250, 240, 0.05);
+    --card-shadow: rgba(0, 0, 0, 0.66);
+    --reg-mark: rgba(224, 122, 88, 0.55);
+    --well-inset: rgba(0, 0, 0, 0.55);
+    --well-line: rgba(240, 234, 224, 0.08);
+    --grain-opacity: 0.22;
+    --grain-blend: soft-light;
+    color-scheme: dark;
   }
 
   * {
@@ -70,8 +186,8 @@
     height: 100%;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.36;
-    mix-blend-mode: multiply;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
   }
 
   .page-shell {
@@ -98,7 +214,7 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(244, 239, 230, 0.88);
+    background: var(--topbar-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--hairline);
@@ -340,15 +456,15 @@
     border-radius: 16px;
     padding: 18px 18px 15px;
     box-shadow:
-      0 1px 0 rgba(255, 253, 248, 0.9) inset,
-      0 16px 36px -22px rgba(44, 38, 33, 0.28);
+      0 1px 0 var(--card-inset) inset,
+      0 16px 36px -22px var(--card-shadow);
   }
 
   .reg-mark {
     position: absolute;
     width: 9px;
     height: 9px;
-    border-color: rgba(200, 90, 58, 0.36);
+    border-color: var(--reg-mark);
     border-style: solid;
     pointer-events: none;
   }
@@ -509,7 +625,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9);
+    box-shadow: inset 0 1px 0 var(--card-inset);
     transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
     -webkit-tap-highlight-color: transparent;
   }
@@ -530,7 +646,7 @@
   .glaze-card.is-loaded {
     border-color: var(--terracotta);
     box-shadow:
-      inset 0 1px 0 rgba(255, 253, 248, 0.9),
+      inset 0 1px 0 var(--card-inset),
       0 0 0 1px var(--terracotta),
       0 10px 22px -16px rgba(200, 90, 58, 0.55);
   }
@@ -540,8 +656,8 @@
   }
 
   @keyframes glazeFlash {
-    0% { box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9), 0 0 0 3px rgba(200, 90, 58, 0.42); }
-    100% { box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.9), 0 0 0 1px var(--terracotta), 0 10px 22px -16px rgba(200, 90, 58, 0.55); }
+    0% { box-shadow: inset 0 1px 0 var(--card-inset), 0 0 0 3px rgba(200, 90, 58, 0.42); }
+    100% { box-shadow: inset 0 1px 0 var(--card-inset), 0 0 0 1px var(--terracotta), 0 10px 22px -16px rgba(200, 90, 58, 0.55); }
   }
 
   .glaze-card.is-loaded .glaze-temp::after {
@@ -560,8 +676,8 @@
     align-items: center;
     justify-content: center;
     box-shadow:
-      inset 0 1.5px 3px rgba(62, 48, 34, 0.20),
-      inset 0 0 0 1px rgba(58, 44, 32, 0.11);
+      inset 0 1.5px 3px var(--well-inset),
+      inset 0 0 0 1px var(--well-line);
   }
 
   .glaze-swatch-canvas {
@@ -901,7 +1017,7 @@
           <a class="nav-link" href="#craft">Craft</a>
           <a class="nav-link" href="#notes">Notes</a>
         </div>
-        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=15">Open Studio &#8594;</a>
+        <a class="cta-pill js-studio-link" id="nav-cta" href="play/?v=16">Open Studio &#8594;</a>
       </nav>
     </div>
   </header>
@@ -910,13 +1026,13 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="edition-tag">Edition 15 &middot; Interactive Archive</div>
+          <div class="edition-tag">Edition 16 &middot; Interactive Archive</div>
           <h1 class="hero-title">Clay, heat, and quiet geometry.</h1>
           <p class="hero-desc">
             A tactile stoneware tessellation study fired in five mineral glazes. Arrange hand-cut clay forms into a carved 8&times;8 bed, clear balanced lines, and fuse intersections with molten gold kintsugi.
           </p>
           <div class="hero-actions">
-            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=15">Open Studio &#8594;</a>
+            <a class="cta-pill cta-pill-lg js-studio-link" href="play/?v=16">Open Studio &#8594;</a>
             <a class="secondary-link" href="#glazes">Explore Glazes</a>
           </div>
           <div class="hero-meta" aria-label="Archive specifications">
@@ -1061,9 +1177,9 @@
         <span>&middot;</span>
         <span>Kyoto Ceramic Archive</span>
         <span>&middot;</span>
-        <span>Edition 15</span>
+        <span>Edition 16</span>
       </div>
-      <a class="footer-cta js-studio-link" href="play/?v=15">Open the Studio &#8594;</a>
+      <a class="footer-cta js-studio-link" href="play/?v=16">Open the Studio &#8594;</a>
     </div>
   </footer>
 </div>
@@ -1327,6 +1443,11 @@
     ctx.restore();
   }
 
+  function coverSocketColor() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--socket').trim();
+    return v || '#DBD2C3';
+  }
+
   function drawSpecimen(now) {
     const { size, gap, cell, pad } = boardMetrics;
     specCtx.clearRect(0, 0, size, size);
@@ -1338,7 +1459,7 @@
         const x = pad + c * (cell + gap);
         const y = pad + r * (cell + gap);
         roundRectPath(specCtx, x, y, cell, cell, socketR);
-        specCtx.fillStyle = '#DBD2C3';
+        specCtx.fillStyle = coverSocketColor();
         specCtx.fill();
 
         // Whisper-soft carved top inner bevel
@@ -1707,7 +1828,7 @@
   renderResumeCta();
   window.addEventListener('pageshow', renderResumeCta);
 
-  // ---- Silky Linen Fade Handoff to /play/?v=15 ----
+  // ---- Silky Linen Fade Handoff to /play/?v=16 ----
   const pageShell = document.getElementById('page-shell');
   let navigating = false;
 
@@ -1727,7 +1848,18 @@
     });
   });
 
+  function syncCoverPalette() {
+    // Round 16: returning via back/forward cache re-reads the Studio Palette chosen in /play/.
+    let t = null;
+    try { t = localStorage.getItem('kiln_theme_v1'); } catch (_) {}
+    const meta = { 'celadon-morning': '#ECF1EB', 'kyoto-dusk': '#2A2521', 'obsidian-ink': '#181716' };
+    const root = document.documentElement;
+    if (t && meta[t]) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', (t && meta[t]) ? meta[t] : '#F4EFE6');
+  }
   window.addEventListener('pageshow', () => {
+    syncCoverPalette();
     navigating = false;
     pageShell.classList.remove('is-leaving');
     pageShell.style.opacity = '';
@@ -1748,7 +1880,19 @@
     getCell: (r, c) => (board[r] && board[r][c]) ? { glaze: board[r][c].glaze } : null,
     getPinnedGlaze: () => pinnedGlaze,
     getArchiveRecord: () => readArchiveRecord(),
-    hasResumableRun: () => hasResumableRun()
+    hasResumableRun: () => hasResumableRun(),
+    getPalette: () => {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (n) => cs.getPropertyValue(n).trim();
+      const m = document.querySelector('meta[name="theme-color"]');
+      return {
+        theme: document.documentElement.getAttribute('data-theme') || 'raw-linen',
+        stored: (() => { try { return localStorage.getItem('kiln_theme_v1'); } catch (_) { return null; } })(),
+        bg: v('--bg'), surface: v('--surface'), ink: v('--ink'), muted: v('--muted'), border: v('--border'), accent: v('--accent'),
+        socket: v('--socket'), topbar: v('--topbar-bg'), bodyBg: getComputedStyle(document.body).backgroundColor,
+        themeColor: m ? m.getAttribute('content') : null
+      };
+    }
   };
 
   // Boot
